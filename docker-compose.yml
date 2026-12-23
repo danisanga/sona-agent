@@ -1,0 +1,58 @@
+# Local development only: plain HTTP, reachable only from this machine.
+name: not-confirmed
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:?copy .env.example to .env}
+    environment:
+      discovery.type: single-node
+      xpack.license.self_generated.type: basic
+      xpack.security.http.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?copy .env.example to .env}
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports:
+      - 127.0.0.1:9200:9200
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: curl -sf -u "elastic:$$ELASTIC_PASSWORD" "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"
+      interval: 5s
+      timeout: 10s
+      retries: 36
+
+  # Kibana cannot log in as `elastic`, so its own user needs a password first.
+  kibana-user:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION}
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      KIBANA_PASSWORD: ${KIBANA_PASSWORD:?copy .env.example to .env}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        curl -sf -u "elastic:$$ELASTIC_PASSWORD"
+        -H "Content-Type: application/json"
+        -d "{\"password\":\"$$KIBANA_PASSWORD\"}"
+        http://elasticsearch:9200/_security/user/kibana_system/_password
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION}
+    depends_on:
+      kibana-user:
+        condition: service_completed_successfully
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_PASSWORD}
+    ports:
+      - 127.0.0.1:5601:5601
+    healthcheck:
+      test: curl -sf -o /dev/null http://localhost:5601/api/status
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+volumes:
+  elasticsearch-data:
