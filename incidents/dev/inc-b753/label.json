@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-b753",
+  "justification": "Four times more orders for 90 s, all served at normal speed.",
+  "kind": "no_fault"
+}

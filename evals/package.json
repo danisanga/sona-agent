@@ -8,6 +8,11 @@
     "node": ">=24"
   },
   "scripts": {
+    "record": "node --env-file=../.env src/record.ts",
+    "load": "node --env-file=../.env src/load.ts",
+    "evaluate": "node --env-file=../.env src/evaluate.ts",
+    "gate": "node src/gate.ts",
+    "compare-pair": "node src/compare-pair.ts",
     "test": "vitest run",
     "lint": "biome check .",
     "typecheck": "tsc"
@@ -17,5 +22,8 @@
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
