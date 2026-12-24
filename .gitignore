@@ -19,5 +19,6 @@ testbed/**/build/
 # Generated results; only named reports are committed
 out/
 reports/*
+!reports/dev-first-prompt.json
 !reports/baseline.json
 !reports/heldout.json

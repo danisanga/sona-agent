@@ -156,8 +156,8 @@ A switch that slows one query without leaving a trace of the switch itself.
 `evaluate` runs the agent on each incident and prints a scorecard.
 
 **Acceptance**
-- [ ] Outcomes for full-evidence faults and no-fault alerts follow the spec table
-- [ ] The scorecard shows `false_confirm` beside `correct`, as counts
+- [x] Outcomes for full-evidence faults and no-fault alerts follow the spec table
+- [x] The scorecard shows `false_confirm` beside `correct`, as counts
 
 **Verify:** `pnpm test`, then one real evaluation  
 **Depends on:** 6, 10  
@@ -233,8 +233,8 @@ Call spacing, saving after each run, clean stop and `--resume`.
 OpenTelemetry spans for the run, model calls and tool calls, stored in Elasticsearch.
 
 **Acceptance**
-- [ ] One investigation shows as one trace, with tokens and tool names
-- [ ] Agent traces are not visible to the agent's own tools
+- [x] One investigation shows as one trace, with tokens and tool names
+- [x] Agent traces are not visible to the agent's own tools
 
 **Verify:** Open the trace in Kibana and save a screenshot for the README  
 **Depends on:** 6  
@@ -261,7 +261,7 @@ Record a connection leak and a slow query, then remove pool metrics and database
 **Acceptance**
 - [x] Removal is a repeatable command, not a manual edit
 - [x] A decision record shows that the remaining signals do not separate the causes
-- [ ] `evaluate` scores both incidents
+- [x] `evaluate` scores both incidents
 
 **Verify:** Compare both recordings side by side with ES|QL  
 **Depends on:** 10, 12, 17  

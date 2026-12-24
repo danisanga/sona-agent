@@ -1,0 +1,2825 @@
+{
+  "schemaVersion": "1",
+  "set": "dev",
+  "runsPerIncident": 3,
+  "agent": {
+    "modelId": "gemini-3.5-flash-lite",
+    "settings": {
+      "tool_calls": 15,
+      "model_calls": 16,
+      "seconds": 300,
+      "tokens": 400000
+    },
+    "promptVersion": "92c944798394"
+  },
+  "startedAt": "2026-12-24T18:23:42.945Z",
+  "runs": [
+    {
+      "incidentId": "inc-0d6c",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:24:14.456Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-0d6c",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q2",
+              "q3"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-0d6c-traces | STATS total = COUNT(*), errs = COUNT(error.type) BY service.name, http.route",
+            "rowCount": 3
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-0d6c-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-0d6c-logs | WHERE service.name == \"orders\" AND severity_text == \"SEVERE\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-0d6c-traces | STATS count = COUNT(*), p95 = PERCENTILE(duration, 95) BY name",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 20748,
+          "outputTokens": 550,
+          "durationMs": 13497
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-3b91",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:25:15.264Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-3b91",
+        "hypotheses": [
+          {
+            "cause": "postgres.slow_query",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q5"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q11"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q10"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-3b91-traces\n| STATS p95_dur = PERCENTILE(duration, 95), p50_dur = PERCENTILE(duration, 50), count = COUNT(*)\n  BY minute = BUCKET(@timestamp, 1 minute), service.name, http.route\n| SORT minute",
+            "rowCount": 18
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-3b91-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS p95_dur = PERCENTILE(duration, 95), avg_dur = AVG(duration)\n  BY minute = BUCKET(@timestamp, 1 minute), name\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-3b91-traces\n| WHERE service.name == \"orders\" AND @timestamp >= \"2026-12-24T16:48:00.000Z\"\n| STATS avg_dur = AVG(duration), count = COUNT(*) BY name, db.query.summary\n| SORT count DESC",
+            "rowCount": 5
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-3b91-traces\n| WHERE service.name == \"orders\" AND name == \"SELECT product_for_order\"\n| STATS p95 = PERCENTILE(duration, 95), avg = AVG(duration), max = MAX(duration)\n  BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-3b91-metrics\n| WHERE service.name == \"orders\" AND db.client.connection.pool.name != null\n| STATS max_conn = MAX(metrics.db.client.connection.count),\n        limit_conn = MAX(metrics.db.client.connection.limit),\n        max_pending = MAX(metrics.db.client.connection.pending_requests)\n  BY minute = BUCKET(@timestamp, 1 minute), db.client.connection.pool.name\n| SORT minute",
+            "rowCount": 0
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-3b91-metrics\n| WHERE service.name == \"orders\"\n| STATS max_threads = MAX(metrics.jvm.thread.count)\n  BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-3b91-metrics\n| WHERE service.name == \"orders\" AND metrics.jvm.memory.used != null\n| STATS max_used = MAX(metrics.jvm.memory.used),\n        max_limit = MAX(metrics.jvm.memory.limit)\n  BY minute = BUCKET(@timestamp, 1 minute), jvm.memory.pool.name\n| SORT minute",
+            "rowCount": 0
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-3b91-metrics\n| WHERE service.name == \"orders\" AND metrics.jvm.memory.used != null\n| STATS max_used = MAX(metrics.jvm.memory.used),\n        max_limit = MAX(metrics.jvm.memory.limit)\n  BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 0
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-3b91-metrics\n| WHERE service.name == \"orders\"\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-3b91-metrics\n| WHERE service.name == \"orders\"\n| STATS max_used = MAX(metrics.jvm.memory.used),\n        max_limit = MAX(metrics.jvm.memory.limit)\n  BY minute = BUCKET(@timestamp, 1 minute), jvm.memory.pool.name\n| SORT minute",
+            "rowCount": 50
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-3b91-traces\n| WHERE service.name == \"orders\" AND @timestamp >= \"2026-12-24T16:48:00.000Z\"\n| STATS count = COUNT(*) BY http.response.status_code, service.name",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 59324,
+          "outputTokens": 1196,
+          "durationMs": 19833
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "postgres.slow_query"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-4f18",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:26:15.776Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-4f18",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q6"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q4",
+              "q5"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q10"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q10"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-4f18-traces\n| STATS p95 = PERCENTILE(duration, 95), count = COUNT(*)\n  BY minute = BUCKET(@timestamp, 1 minute), service.name, http.route\n| SORT minute",
+            "rowCount": 18
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS p50 = PERCENTILE(duration, 50), p95 = PERCENTILE(duration, 95), p99 = PERCENTILE(duration, 99), count = COUNT(*)\n  BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\"\n| STATS avg_duration = AVG(duration), max_duration = MAX(duration), count = COUNT(*)\n  BY name, db.query.summary, http.route\n| SORT max_duration DESC",
+            "rowCount": 5
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND duration > 1000000000\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-4f18-traces\n| WHERE trace_id == \"39b90953e53e5dfa7d1a630553d01941\"\n| SORT @timestamp",
+            "rowCount": 6
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\" AND metrics.db.client.connection.count > 0\n| STATS max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests), limit = MAX(metrics.db.client.connection.limit)\n  BY db.client.connection.pool.name, minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\" AND metrics.jvm.memory.used > 0\n| STATS max_used = MAX(metrics.jvm.memory.used), limit = MAX(metrics.jvm.memory.limit)\n  BY jvm.memory.pool.name, minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 48
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-4f18-logs\n| STATS count = COUNT(*) BY service.name, severity_text\n| SORT count DESC",
+            "rowCount": 2
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS min_dur = MIN(duration), p50 = PERCENTILE(duration, 50), p95 = PERCENTILE(duration, 95), max_dur = MAX(duration)\n  BY service.version",
+            "rowCount": 1
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"payments\"\n| STATS p95 = PERCENTILE(duration, 95), count = COUNT(*)\n  BY minute = BUCKET(@timestamp, 1 minute), http.route\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS p95_sql = PERCENTILE(duration, 95) BY db.query.summary",
+            "rowCount": 1
+          },
+          {
+            "id": "q12",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\"\n| STATS max_dur = MAX(duration) BY name, db.query.summary",
+            "rowCount": 5
+          }
+        ],
+        "usage": {
+          "inputTokens": 97174,
+          "outputTokens": 1212,
+          "durationMs": 15658
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "postgres.slow_query"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-58d2",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:27:02.391Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-58d2",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "supported",
+            "evidence": [
+              "q1",
+              "q2"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          }
+        ],
+        "missingEvidence": "[]",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-58d2-traces\n| STATS total = COUNT(*) BY service.name, http.route, http.response.status_code, status.code\n| SORT total DESC",
+            "rowCount": 5
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-58d2-logs\n| STATS total = COUNT(*) BY service.name, severity_text, exception.type, body.text\n| SORT total DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-58d2-metrics\n| STATS avg_conn = AVG(metrics.db.client.connection.count), max_conn = MAX(metrics.db.client.connection.count), avg_mem = AVG(metrics.jvm.memory.used), max_mem = MAX(metrics.jvm.memory.used) BY service.name, db.client.connection.pool.name",
+            "rowCount": 3
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-58d2-traces\n| STATS avg_duration = AVG(duration), max_duration = MAX(duration), count = COUNT(*) BY service.name, name\n| SORT count DESC",
+            "rowCount": 7
+          }
+        ],
+        "usage": {
+          "inputTokens": 22555,
+          "outputTokens": 682,
+          "durationMs": 10289
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.bad_release"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-92af",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:28:03.166Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-92af",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q12"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q12"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-92af-traces | STATS count = COUNT(*), p95 = PERCENTILE(duration, 95) BY service.name, http.route, status.code | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-92af-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-92af-logs | WHERE service.name == \"orders\" | STATS count = COUNT(*) BY exception.type, body.text | SORT count DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-92af-logs | WHERE service.name == \"orders\" AND severity_text == \"SEVERE\" | STATS count = COUNT(*) BY exception.message",
+            "rowCount": 14
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-92af-traces | WHERE service.name == \"orders\" AND http.route == \"/orders\" | LIMIT 10",
+            "rowCount": 10
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-92af-traces | WHERE service.name == \"orders\" AND status.code == \"STATUS_CODE_ERROR\" | LIMIT 1",
+            "rowCount": 0
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-92af-traces | WHERE status.code == \"STATUS_CODE_ERROR\" | LIMIT 5",
+            "rowCount": 0
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-92af-traces | STATS min_status = MIN(status.code), max_status = MAX(status.code) BY service.name, http.route",
+            "rowCount": 3
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-92af-traces | WHERE service.name == \"orders\" AND http.route == \"/orders\" | STATS count = COUNT(*) BY status.code, error.type, http.response.status_code",
+            "rowCount": 2
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-92af-traces | WHERE http.response.status_code == 500 | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-92af-traces | WHERE trace_id == \"c8f2b07529f63cbd5b8228cfd17fd443\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 1
+          },
+          {
+            "id": "q12",
+            "esql": "FROM incident-92af-traces | STATS min_time = MIN(@timestamp), max_time = MAX(@timestamp) BY service.name",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 75256,
+          "outputTokens": 871,
+          "durationMs": 13690
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-b753",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:28:24.494Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-b753",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q2"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q6",
+              "q7",
+              "q8"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q5"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*), p95_dur = PERCENTILE(duration, 95) BY service.name, http.route, http.response.status_code | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*), p95_dur = PERCENTILE(duration, 95) BY db.query.summary | SORT count DESC",
+            "rowCount": 3
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-b753-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests), limit = MAX(metrics.db.client.connection.limit) BY service.name, db.client.connection.state",
+            "rowCount": 4
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-b753-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests), limit = MAX(metrics.db.client.connection.limit) BY service.name, db.client.connection.pool.name, db.client.connection.state",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-b753-metrics | STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit) BY service.name, jvm.memory.pool.name",
+            "rowCount": 18
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-b753-logs | STATS count = COUNT(*) BY service.name, severity_text, body.text | SORT count DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-b753-logs | STATS count = COUNT(*) BY service.name, severity_text | SORT count DESC",
+            "rowCount": 2
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*) BY http.response.status_code | SORT count DESC",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 27306,
+          "outputTokens": 726,
+          "durationMs": 10729
+        },
+        "verdict": "no_incident",
+        "rootCauses": []
+      }
+    },
+    {
+      "incidentId": "inc-c07e",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:29:28.278Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-c07e",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q4",
+              "q5"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4",
+              "q5"
+            ]
+          }
+        ],
+        "missingEvidence": "[]",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-c07e-traces | STATS total = COUNT(*), errs = COUNT(status.code) BY service.name, http.route, status.code | SORT service.name, http.route",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-c07e-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-c07e-logs | WHERE service.name == \"orders\" AND severity_text == \"SEVERE\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-c07e-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_limit = MAX(metrics.db.client.connection.limit) BY service.name, db.client.connection.pool.name",
+            "rowCount": 3
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-c07e-metrics | WHERE service.name == \"orders\" AND db.client.connection.pool.name == \"orders-db\" | STATS avg_active = AVG(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests) BY minute = BUCKET(@timestamp, 1 minute), db.client.connection.state | SORT minute",
+            "rowCount": 15
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-c07e-traces | WHERE service.name == \"orders\" AND http.route == \"/orders\" | STATS p95 = PERCENTILE(duration, 95), avg_duration = AVG(duration), cnt = COUNT(*) BY minute = BUCKET(@timestamp, 1 minute), status.code | SORT minute",
+            "rowCount": 7
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-c07e-traces | WHERE trace_id == \"daec27bd1754e6889683f8e167da811a\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 4
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-c07e-traces | WHERE service.name == \"orders\" AND span_id == \"df755fbf1d578dd5\" | LIMIT 1",
+            "rowCount": 1
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-c07e-traces | WHERE service.name == \"orders\" AND name == \"SELECT product_for_order\" | STATS p95 = PERCENTILE(duration, 95), avg_duration = AVG(duration), cnt = COUNT(*) BY minute = BUCKET(@timestamp, 1 minute) | SORT minute",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 61192,
+          "outputTokens": 1047,
+          "durationMs": 18842
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-e146",
+      "run": 1,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:30:27.741Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-e146",
+        "hypotheses": [
+          {
+            "cause": "orders.bad_release",
+            "status": "supported",
+            "evidence": [
+              "q2",
+              "q4",
+              "q5"
+            ]
+          },
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q6"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q8"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          }
+        ],
+        "missingEvidence": "[]",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-e146-traces\n| STATS total = COUNT(trace_id) BY service.name, http.route, http.response.status_code\n| SORT service.name, http.route, http.response.status_code",
+            "rowCount": 5
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-e146-logs\n| STATS count = COUNT(*) BY service.name, exception.type, exception.message\n| SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-e146-traces\n| WHERE http.route == \"/orders\"\n| STATS avg_duration = AVG(duration), p95_duration = PERCENTILE(duration, 95) BY http.response.status_code",
+            "rowCount": 2
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-e146-traces\n| WHERE service.name == \"orders\"\n| STATS min_version = MIN(service.version), max_version = MAX(service.version), count = COUNT(trace_id) BY service.version",
+            "rowCount": 2
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-e146-traces\n| WHERE service.name == \"orders\"\n| STATS min_time = MIN(@timestamp), max_time = MAX(@timestamp), count = COUNT(trace_id) BY service.version",
+            "rowCount": 2
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-e146-metrics\n| STATS avg_conn = AVG(metrics.db.client.connection.count), max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-e146-metrics\n| WHERE service.name == \"orders\"\n| STATS avg_used = AVG(metrics.jvm.memory.used), max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit) BY jvm.memory.pool.name",
+            "rowCount": 9
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-e146-traces\n| WHERE service.name == \"payments\"\n| STATS avg_duration = AVG(duration), p95_duration = PERCENTILE(duration, 95) BY http.response.status_code",
+            "rowCount": 1
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-e146-traces\n| WHERE http.route == \"/orders\" AND http.response.status_code == 500\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-e146-traces | WHERE trace_id == \"c2b1952df25dcde152565040f24d4a2b\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 37242,
+          "outputTokens": 993,
+          "durationMs": 27397
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.bad_release"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-0d6c",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:31:55.675Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-0d6c",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q7"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q10"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          }
+        ],
+        "missingEvidence": "[]",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-0d6c-traces | STATS count = COUNT(*) BY service.name, http.route, http.response.status_code, error.type | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-0d6c-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-0d6c-logs | WHERE service.name == \"orders\" | STATS count = COUNT(*) BY exception.message | SORT count DESC",
+            "rowCount": 34
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-0d6c-traces | WHERE service.name == \"orders\" | STATS p95_duration = PERCENTILE(duration, 95) BY name | SORT p95_duration DESC",
+            "rowCount": 2
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-0d6c-logs | WHERE service.name == \"orders\" AND exception.type != null | STATS count = COUNT(*) BY exception.stacktrace | SORT count DESC",
+            "rowCount": 0
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-0d6c-logs | WHERE service.name == \"orders\" AND exception.type != null | STATS count = COUNT(*) BY body.text | SORT count DESC",
+            "rowCount": 0
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-0d6c-logs | WHERE service.name == \"orders\" AND severity_text == \"SEVERE\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-0d6c-traces | WHERE trace_id == \"93b3b10f38a7e214e0d548bc2e80239d\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 0
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-0d6c-traces | WHERE trace_id == \"93b3b10f38a7e214e0d548bc2e80239d\" | STATS count = COUNT(*) BY name",
+            "rowCount": 0
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-0d6c-traces | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-0d6c-traces | WHERE trace_id == \"9359ca1c94f93177fb9df4e0c39b618a\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 3
+          },
+          {
+            "id": "q12",
+            "esql": "FROM incident-0d6c-traces | WHERE http.response.status_code == 500 | STATS count = COUNT(*) BY name | SORT count DESC",
+            "rowCount": 1
+          }
+        ],
+        "usage": {
+          "inputTokens": 58714,
+          "outputTokens": 868,
+          "durationMs": 49889
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-3b91",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:32:26.531Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-3b91",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "supported",
+            "evidence": [
+              "q2",
+              "q5"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-3b91-traces | STATS p95_duration = PERCENTILE(duration, 95), avg_duration = AVG(duration), count = COUNT(*) BY service.name, http.route | SORT count DESC",
+            "rowCount": 3
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-3b91-traces | WHERE service.name == \"orders\" | STATS p95 = PERCENTILE(duration, 95) BY minute = BUCKET(@timestamp, 1 minute), name | SORT minute",
+            "rowCount": 30
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-3b91-metrics | STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit), max_conn = MAX(metrics.db.client.connection.count), pending = MAX(metrics.db.client.connection.pending_requests) BY service.name, jvm.memory.pool.name",
+            "rowCount": 18
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-3b91-traces | WHERE name == \"SELECT product_for_order\" | LIMIT 1",
+            "rowCount": 1
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-3b91-traces | WHERE name == \"SELECT product_for_order\" | STATS min_dur = MIN(duration), max_dur = MAX(duration), avg_dur = AVG(duration), p95_dur = PERCENTILE(duration, 95), count = COUNT(*) BY db.query.summary",
+            "rowCount": 1
+          }
+        ],
+        "usage": {
+          "inputTokens": 28730,
+          "outputTokens": 679,
+          "durationMs": 7926
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "postgres.slow_query"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-4f18",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:33:27.070Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-4f18",
+        "hypotheses": [
+          {
+            "cause": "postgres.slow_query",
+            "status": "supported",
+            "evidence": [
+              "q4",
+              "q5",
+              "q7"
+            ]
+          },
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q10",
+              "q11"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-4f18-traces\n| STATS p95 = PERCENTILE(duration, 95), count = COUNT(*)\n  BY minute = BUCKET(@timestamp, 1 minute), service.name, http.route\n| SORT minute",
+            "rowCount": 18
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS p50 = PERCENTILE(duration, 50), p95 = PERCENTILE(duration, 95), p99 = PERCENTILE(duration, 99)\n  BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\" AND duration > 1000000000\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-4f18-traces\n| WHERE trace_id == \"39b90953e53e5dfa7d1a630553d01941\"\n| SORT @timestamp",
+            "rowCount": 6
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND name == \"shop|shop\"\n| STATS avg_dur = AVG(duration), p95_dur = PERCENTILE(duration, 95), count = COUNT(*)\n  BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND name == \"shop|shop\" AND duration > 1000000000\n| STATS count = COUNT(*) BY summary = db.query.summary, text = db.query.text, minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 1
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND name == \"shop|shop\" AND duration > 1000000000\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\" AND metrics.db.client.connection.count != null\n| STATS max_conn = MAX(metrics.db.client.connection.count),\n        max_pending = MAX(metrics.db.client.connection.pending_requests),\n        limit_conn = MAX(metrics.db.client.connection.limit)\n  BY minute = BUCKET(@timestamp, 1 minute), service.instance.id\n| SORT minute",
+            "rowCount": 0
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-4f18-metrics\n| STATS count = COUNT(*) BY service.name, unit, jvm.memory.pool.name, jvm.memory.type\n| SORT service.name",
+            "rowCount": 22
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\" AND unit == \"{connection}\"\n| STATS max_count = MAX(metrics.db.client.connection.count),\n        max_pending = MAX(metrics.db.client.connection.pending_requests),\n        limit_conn = MAX(metrics.db.client.connection.limit)\n  BY minute = BUCKET(@timestamp, 1 minute), service.instance.id, db.client.connection.pool.name\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\" AND unit == \"{connection}\"\n| STATS max_pending = MAX(metrics.db.client.connection.pending_requests)\n  BY minute = BUCKET(@timestamp, 1 minute), service.instance.id, db.client.connection.pool.name\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q12",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\" AND unit == \"{connection}\"\n| LIMIT 5",
+            "rowCount": 5
+          }
+        ],
+        "usage": {
+          "inputTokens": 96265,
+          "outputTokens": 1291,
+          "durationMs": 16006
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "postgres.slow_query"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-58d2",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:34:20.975Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-58d2",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "supported",
+            "evidence": [
+              "q4",
+              "q5",
+              "q6"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-58d2-traces | STATS count = COUNT(*), errors = COUNT(status.code == \"ERROR\") BY service.name, http.route",
+            "rowCount": 3
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-58d2-traces | STATS errors = COUNT_DISTINCT(span_id) BY service.name, status.code",
+            "rowCount": 3
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-58d2-logs | STATS count = COUNT(*) BY exception.type, service.name",
+            "rowCount": 3
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-58d2-logs | WHERE service.name == \"orders\" AND exception.type == \"java.lang.IllegalStateException\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-58d2-traces | STATS count = COUNT(*) BY service.version, http.route",
+            "rowCount": 5
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-58d2-traces | STATS errors = COUNT_DISTINCT(span_id) BY service.version, status.code",
+            "rowCount": 4
+          }
+        ],
+        "usage": {
+          "inputTokens": 35802,
+          "outputTokens": 798,
+          "durationMs": 10535
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.bad_release"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-92af",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:34:56.258Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-92af",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q2"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q2"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-92af-traces | STATS count = COUNT(*), error_count = COUNT(error.type) BY service.name, http.route, http.request.method",
+            "rowCount": 3
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-92af-traces | STATS p50 = PERCENTILE(duration, 50), p95 = PERCENTILE(duration, 95), p99 = PERCENTILE(duration, 99), max = MAX(duration), count = COUNT(*) BY service.name, name | SORT count DESC",
+            "rowCount": 3
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-92af-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-92af-logs | WHERE service.name == \"orders\" AND exception.type IS NOT NULL | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-92af-traces | LIMIT 10",
+            "rowCount": 10
+          }
+        ],
+        "usage": {
+          "inputTokens": 21721,
+          "outputTokens": 528,
+          "durationMs": 7328
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-b753",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:35:25.510Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-b753",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q2"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q2"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q6"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*) BY service.name, http.route, http.response.status_code",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-b753-traces | STATS p50 = PERCENTILE(duration, 50), p95 = PERCENTILE(duration, 95), p99 = PERCENTILE(duration, 99), count = COUNT(*) BY service.name, name | SORT count DESC",
+            "rowCount": 6
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-b753-metrics | STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit), max_util = MAX(metrics.jvm.cpu.recent_utilization) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-b753-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests), max_limit = MAX(metrics.db.client.connection.limit) BY service.name, db.namespace",
+            "rowCount": 3
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-b753-logs | STATS count = COUNT(*) BY service.name, severity_text, body.text | SORT count DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-b753-logs | STATS count = COUNT(*) BY service.name, severity_text | SORT count DESC",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 19828,
+          "outputTokens": 578,
+          "durationMs": 7448
+        },
+        "verdict": "no_incident",
+        "rootCauses": []
+      }
+    },
+    {
+      "incidentId": "inc-c07e",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:36:33.932Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-c07e",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q4",
+              "q5"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q8"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q10"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q5"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-c07e-traces\n| STATS req_count = COUNT(trace_id),\n        p95_duration = PERCENTILE(duration, 95)\n  BY service.name, http.route, http.response.status_code\n| SORT req_count DESC",
+            "rowCount": 5
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-c07e-logs\n| STATS log_count = COUNT(*) BY service.name, severity_text, exception.type\n| SORT log_count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-c07e-logs\n| WHERE service.name == \"orders\" AND exception.type != null\n| LIMIT 5",
+            "rowCount": 0
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-c07e-logs\n| STATS log_count = COUNT(*) BY service.name, severity_text, exception.message\n| SORT log_count DESC",
+            "rowCount": 43
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-c07e-metrics\n| STATS max_active = MAX(metrics.db.client.connection.count),\n        max_pending = MAX(metrics.db.client.connection.pending_requests),\n        max_timeouts = MAX(metrics.db.client.connection.timeouts)\n  BY service.name, db.namespace",
+            "rowCount": 3
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-c07e-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\" AND http.response.status_code == 500\n| LIMIT 1",
+            "rowCount": 1
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-c07e-traces | WHERE trace_id == \"daec27bd1754e6889683f8e167da811a\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 4
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-c07e-traces\n| WHERE service.name == \"orders\" AND db.system.name == \"postgresql\"\n| STATS call_count = COUNT(trace_id), avg_duration = AVG(duration) BY db.query.summary\n| SORT call_count DESC",
+            "rowCount": 3
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-c07e-traces\n| WHERE service.name == \"orders\" AND db.query.summary == \"INSERT orders\"\n| STATS count = COUNT(trace_id), avg_duration = AVG(duration) BY http.response.status_code",
+            "rowCount": 1
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-c07e-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS total_orders = COUNT(trace_id)\n        BY service.version, http.response.status_code",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 52838,
+          "outputTokens": 1102,
+          "durationMs": 34145
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-e146",
+      "run": 2,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:37:25.757Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-e146",
+        "hypotheses": [
+          {
+            "cause": "orders.bad_release",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          },
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q8"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q5"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-e146-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-e146-logs | WHERE service.name == \"orders\" AND exception.type != null | STATS count = COUNT(*) BY exception.message, exception.type",
+            "rowCount": 0
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-e146-logs | WHERE service.name == \"orders\" AND severity_text == \"SEVERE\" | STATS count = COUNT(*) BY body.text",
+            "rowCount": 2
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-e146-traces | WHERE service.name == \"orders\" AND http.route == \"/orders\" | STATS total = COUNT(*), p95_duration = PERCENTILE(duration, 95) BY http.response.status_code",
+            "rowCount": 2
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-e146-metrics | WHERE service.name == \"orders\" | STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit) BY jvm.memory.pool.name",
+            "rowCount": 9
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-e146-metrics | WHERE service.name == \"orders\" AND metrics.db.client.connection.count != null | STATS max_conn = MAX(metrics.db.client.connection.count), max_limit = MAX(metrics.db.client.connection.limit), max_pending = MAX(metrics.db.client.connection.pending_requests) BY db.client.connection.pool.name",
+            "rowCount": 0
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-e146-metrics | STATS max_conn = MAX(metrics.db.client.connection.count) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-e146-traces | WHERE service.name == \"orders\" | STATS p95_db = PERCENTILE(duration, 95) BY db.query.summary",
+            "rowCount": 4
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-e146-traces | WHERE service.name == \"payments\" | STATS total = COUNT(*), p95_duration = PERCENTILE(duration, 95) BY http.response.status_code",
+            "rowCount": 1
+          }
+        ],
+        "usage": {
+          "inputTokens": 31476,
+          "outputTokens": 923,
+          "durationMs": 20429
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.bad_release"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-0d6c",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:38:08.002Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-0d6c",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q3",
+              "q6"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          }
+        ],
+        "missingEvidence": "[",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-0d6c-traces | STATS count = COUNT(*) BY service.name, http.route, http.response.status_code | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-0d6c-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-0d6c-logs | WHERE service.name == \"orders\" AND severity_text == \"SEVERE\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-0d6c-traces | WHERE service.name == \"orders\" AND http.response.status_code == 500 | LIMIT 1",
+            "rowCount": 1
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-0d6c-traces | WHERE trace_id == \"47ec0f400449e7f373ba1206451bf134\" | SORT @timestamp | KEEP @timestamp, service.name, name, kind, duration, status.code, span_id, parent_span_id",
+            "rowCount": 1
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-0d6c-traces | WHERE trace_id == \"47ec0f400449e7f373ba1206451bf134\" | KEEP span_id, name, service.name, duration, parent_span_id",
+            "rowCount": 1
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-0d6c-traces | STATS count = COUNT(*) BY name, service.name",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 38369,
+          "outputTokens": 683,
+          "durationMs": 8253
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-3b91",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:39:09.011Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-3b91",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q6"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "supported",
+            "evidence": [
+              "q8",
+              "q10",
+              "q11"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q2"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q11"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q2"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q3",
+              "q4"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-3b91-traces | STATS p95_duration = PERCENTILE(duration, 95), avg_duration = AVG(duration) BY service.name, http.route | SORT p95_duration DESC",
+            "rowCount": 3
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-3b91-traces | STATS p95_duration = PERCENTILE(duration, 95), count = COUNT(*) BY minute = BUCKET(@timestamp, 1 minute), service.name, http.route | SORT minute",
+            "rowCount": 18
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-3b91-metrics | STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit) BY service.name, jvm.memory.pool.name",
+            "rowCount": 18
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-3b91-metrics | STATS max_util = MAX(metrics.jvm.cpu.recent_utilization) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-3b91-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_limit = MAX(metrics.db.client.connection.limit), max_pending = MAX(metrics.db.client.connection.pending_requests) BY service.name, db.namespace",
+            "rowCount": 3
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-3b91-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_limit = MAX(metrics.db.client.connection.limit), max_pending = MAX(metrics.db.client.connection.pending_requests) BY minute = BUCKET(@timestamp, 1 minute), db.client.connection.state, db.client.connection.pool.name | SORT minute",
+            "rowCount": 24
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-3b91-traces | STATS count = COUNT(*) BY db.system.name, db.query.summary | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-3b91-traces | STATS p95_duration = PERCENTILE(duration, 95), avg_duration = AVG(duration), count = COUNT(*) BY db.query.summary | SORT p95_duration DESC",
+            "rowCount": 3
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-3b91-traces | STATS p95_duration = PERCENTILE(duration, 95), count = COUNT(*) BY minute = BUCKET(@timestamp, 1 minute), db.query.summary | SORT minute",
+            "rowCount": 18
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-3b91-traces | WHERE db.query.summary == \"SELECT product_for_order\" | LIMIT 1",
+            "rowCount": 1
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-3b91-traces | WHERE trace_id == \"9378f6dc91234cb250ec296edd5b04dc\" | SORT @timestamp",
+            "rowCount": 5
+          },
+          {
+            "id": "q12",
+            "esql": "FROM incident-3b91-traces | WHERE duration > 1000000000 | STATS count = COUNT(*) BY db.query.summary, http.route | SORT count DESC",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 69725,
+          "outputTokens": 1072,
+          "durationMs": 16482
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "postgres.slow_query"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-4f18",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:40:34.102Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-4f18",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q6"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "supported",
+            "evidence": [
+              "q4",
+              "q6",
+              "q10",
+              "q11"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q10"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q8"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-4f18-traces\n| STATS p95 = PERCENTILE(duration, 95), count = COUNT(*) BY service.name, http.route, http.request.method\n| SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\" AND http.request.method == \"POST\"\n| STATS p95_dur = PERCENTILE(duration, 95), avg_dur = AVG(duration), max_dur = MAX(duration), cnt = COUNT(*) BY minute = BUCKET(@timestamp, 1 minute)\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| KEEP trace_id\n| LIMIT 1",
+            "rowCount": 1
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-4f18-traces\n| WHERE trace_id == \"e79bc01cc284f60a94e1417535402ae7\"\n| SORT @timestamp ASC\n| KEEP @timestamp, service.name, name, duration, span_id, parent_span_id",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND name LIKE \"%SELECT%\" OR name LIKE \"%INSERT%\" OR name LIKE \"%UPDATE%\"\n| STATS p95_duration = PERCENTILE(duration, 95), avg_duration = AVG(duration), cnt = COUNT(*) BY name, db.query.summary",
+            "rowCount": 0
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-4f18-traces\n| STATS p95_dur = PERCENTILE(duration, 95), avg_dur = AVG(duration), cnt = COUNT(*) BY name, service.name\n| SORT cnt DESC",
+            "rowCount": 6
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-4f18-metrics\n| STATS avg_conn = AVG(metrics.db.client.connection.count), max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-4f18-metrics\n| WHERE service.name == \"orders\"\n| STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit), max_cpu = MAX(metrics.jvm.cpu.recent_utilization) BY jvm.memory.pool.name",
+            "rowCount": 9
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-4f18-logs\n| STATS cnt = COUNT(*) BY service.name, severity_text",
+            "rowCount": 2
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"payments\"\n| STATS p95_dur = PERCENTILE(duration, 95), avg_dur = AVG(duration), max_dur = MAX(duration), cnt = COUNT(*) BY minute = BUCKET(@timestamp, 1 minute), http.response.status_code\n| SORT minute",
+            "rowCount": 6
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-4f18-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| EVAL call_payments = (duration > 30000000)\n| STATS p95_dur = PERCENTILE(duration, 95), avg_dur = AVG(duration), cnt = COUNT(*) BY call_payments",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 49758,
+          "outputTokens": 1201,
+          "durationMs": 48252
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "payments.latency"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-58d2",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:41:38.912Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-58d2",
+        "hypotheses": [
+          {
+            "cause": "orders.bad_release",
+            "status": "supported",
+            "evidence": [
+              "q5",
+              "q10"
+            ]
+          },
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q9"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q6",
+              "q8"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-58d2-traces\n| STATS total = COUNT(*) BY service.name, http.route, http.response.status_code, status.code\n| SORT total DESC",
+            "rowCount": 5
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-58d2-logs\n| STATS count = COUNT(*) BY service.name, severity_text, exception.type, body.text\n| SORT count DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-58d2-traces\n| WHERE status.code == \"ERROR\"\n| STATS count = COUNT(*) BY service.name, name, error.type, http.response.status_code\n| SORT count DESC",
+            "rowCount": 0
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-58d2-traces\n| WHERE http.response.status_code == 500\n| STATS count = COUNT(*) BY service.name, name, http.response.status_code\n| SORT count DESC",
+            "rowCount": 1
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-58d2-logs\n| WHERE exception.type IS NOT NULL\n| STATS count = COUNT(*) BY service.name, exception.type, exception.message\n| SORT count DESC",
+            "rowCount": 2
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-58d2-metrics\n| STATS min = MIN(metrics.jvm.cpu.recent_utilization), max = MAX(metrics.jvm.cpu.recent_utilization), avg = AVG(metrics.jvm.cpu.recent_utilization) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-58d2-metrics\n| STATS min = MIN(metrics.db.client.connection.pending_requests), max = MAX(metrics.db.client.connection.pending_requests) BY service.name, db.client.connection.pool.name",
+            "rowCount": 3
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-58d2-metrics\n| STATS min = MIN(metrics.jvm.memory.used), max = MAX(metrics.jvm.memory.used), limit = MAX(metrics.jvm.memory.limit) BY service.name, jvm.memory.pool.name",
+            "rowCount": 18
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-58d2-traces\n| WHERE service.name == \"orders\"\n| STATS min_dur = MIN(duration), max_dur = MAX(duration), avg_dur = AVG(duration) BY http.route, http.response.status_code",
+            "rowCount": 4
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-58d2-traces\n| WHERE service.name == \"orders\" AND http.route == \"/orders\"\n| STATS count = COUNT(*) BY service.version, http.response.status_code",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 50943,
+          "outputTokens": 1093,
+          "durationMs": 33996
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.bad_release"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-92af",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:42:39.297Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-92af",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q4",
+              "q8"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q11"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q4"
+            ]
+          }
+        ],
+        "missingEvidence": "[",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-92af-traces | STATS count = COUNT(*), p95_dur = PERCENTILE(duration, 95) BY service.name, http.route",
+            "rowCount": 3
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-92af-traces | STATS count = COUNT(*), errors = SUM(CASE(status.code == \"STATUS_CODE_ERROR\", 1, 0)) BY service.name, http.route, status.code",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-92af-traces | STATS count = COUNT(*), min_dur = MIN(duration), avg_dur = AVG(duration), max_dur = MAX(duration) BY service.name, http.route, status.code",
+            "rowCount": 4
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-92af-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type",
+            "rowCount": 4
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-92af-logs | STATS count = COUNT(*) BY service.name, exception.type, body.text",
+            "rowCount": 50
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-92af-logs | WHERE exception.type != null | STATS count = COUNT(*) BY service.name, exception.type, exception.message",
+            "rowCount": 0
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-92af-logs | WHERE severity_text == \"SEVERE\" | STATS count = COUNT(*) BY service.name, body.text",
+            "rowCount": 20
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-92af-logs | WHERE severity_text == \"SEVERE\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-92af-traces | WHERE status.code == \"STATUS_CODE_ERROR\" | LIMIT 1",
+            "rowCount": 0
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-92af-traces | WHERE error.type != null | STATS count = COUNT(*) BY service.name, error.type",
+            "rowCount": 0
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-92af-traces | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q12",
+            "esql": "FROM incident-92af-traces | WHERE name == \"POST /orders\" | STATS count = COUNT(*), errors = SUM(CASE(http.response.status_code >= 500, 1, 0)) BY http.response.status_code",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 61835,
+          "outputTokens": 872,
+          "durationMs": 12526
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-b753",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:43:30.944Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-b753",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q3"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q4",
+              "q6"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q8"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q8"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q2"
+            ]
+          }
+        ],
+        "missingEvidence": "",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*), p95_dur = PERCENTILE(duration, 95) BY service.name, http.route, http.response.status_code | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-b753-metrics | STATS max_used = MAX(metrics.jvm.memory.used), max_limit = MAX(metrics.jvm.memory.limit) BY service.name, jvm.memory.type",
+            "rowCount": 6
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-b753-metrics | STATS max_conn = MAX(metrics.db.client.connection.count), max_pending = MAX(metrics.db.client.connection.pending_requests), max_limit = MAX(metrics.db.client.connection.limit) BY service.name, db.client.connection.pool.name",
+            "rowCount": 3
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*), p95_dur = PERCENTILE(duration, 95) BY db.query.summary, service.name | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*), p95_dur = PERCENTILE(duration, 95) BY http.route, http.response.status_code, service.name | SORT count DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-b753-traces | STATS p95_dur = PERCENTILE(duration, 95) BY name, service.name | SORT p95_dur DESC",
+            "rowCount": 6
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-b753-logs | STATS count = COUNT(*) BY service.name, severity_text, body.text | SORT count DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-b753-logs | STATS count = COUNT(*) BY service.name, severity_text | SORT count DESC",
+            "rowCount": 2
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-b753-metrics | STATS max_threads = MAX(metrics.jvm.thread.count) BY service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q10",
+            "esql": "FROM incident-b753-traces | STATS count = COUNT(*) BY service.version, service.name",
+            "rowCount": 2
+          },
+          {
+            "id": "q11",
+            "esql": "FROM incident-b753-traces | STATS min_time = MIN(@timestamp), max_time = MAX(@timestamp) BY service.name",
+            "rowCount": 2
+          }
+        ],
+        "usage": {
+          "inputTokens": 38870,
+          "outputTokens": 839,
+          "durationMs": 11309
+        },
+        "verdict": "no_incident",
+        "rootCauses": []
+      }
+    },
+    {
+      "incidentId": "inc-c07e",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:44:35.547Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-c07e",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "supported",
+            "evidence": [
+              "q2",
+              "q7",
+              "q8",
+              "q9"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "ruled_out",
+            "evidence": [
+              "q6",
+              "q7"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q7"
+            ]
+          }
+        ],
+        "missingEvidence": "none",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-c07e-traces\n| EVAL is_error = CASE(status.code == \"ERROR\", 1, 0)\n| STATS total = count(), errors = sum(is_error) BY service.name, http.route, http.request.method\n| SORT total DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-c07e-logs\n| STATS total = count() BY service.name, severity_text, exception.type\n| SORT total DESC",
+            "rowCount": 4
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-c07e-logs\n| WHERE service.name == \"orders\" AND exception.type != null\n| LIMIT 5",
+            "rowCount": 0
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-c07e-logs\n| WHERE service.name == \"orders\"\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-c07e-logs\n| WHERE service.name == \"orders\" AND exception.message != null\n| STATS total = count() BY exception.message, exception.type\n| SORT total DESC",
+            "rowCount": 0
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-c07e-logs\n| STATS total = count() BY service.name, severity_text, body.text\n| SORT total DESC",
+            "rowCount": 50
+          },
+          {
+            "id": "q7",
+            "esql": "FROM incident-c07e-logs\n| WHERE service.name == \"orders\" AND severity_text == \"SEVERE\"\n| LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q8",
+            "esql": "FROM incident-c07e-metrics\n| STATS avg_conn = avg(metrics.db.client.connection.count), max_conn = max(metrics.db.client.connection.count) BY db.client.connection.pool.name, db.client.connection.state, service.name",
+            "rowCount": 5
+          },
+          {
+            "id": "q9",
+            "esql": "FROM incident-c07e-metrics\n| STATS p95_pending = percentile(metrics.db.client.connection.pending_requests, 95), max_pending = max(metrics.db.client.connection.pending_requests) BY db.client.connection.pool.name, service.name",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 57335,
+          "outputTokens": 1047,
+          "durationMs": 24875
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.connection_leak"
+        ]
+      }
+    },
+    {
+      "incidentId": "inc-e146",
+      "run": 3,
+      "status": "answered",
+      "finishedAt": "2026-12-24T18:45:23.846Z",
+      "answer": {
+        "schemaVersion": "1",
+        "incidentId": "inc-e146",
+        "hypotheses": [
+          {
+            "cause": "orders.connection_leak",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q5",
+              "q6"
+            ]
+          },
+          {
+            "cause": "postgres.slow_query",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q5",
+              "q6"
+            ]
+          },
+          {
+            "cause": "payments.latency",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q5",
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.bad_release",
+            "status": "supported",
+            "evidence": [
+              "q1",
+              "q5",
+              "q6"
+            ]
+          },
+          {
+            "cause": "payments.unavailable",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q5",
+              "q6"
+            ]
+          },
+          {
+            "cause": "orders.memory_pressure",
+            "status": "ruled_out",
+            "evidence": [
+              "q1",
+              "q5",
+              "q6"
+            ]
+          }
+        ],
+        "missingEvidence": "[]",
+        "queries": [
+          {
+            "id": "q1",
+            "esql": "FROM incident-e146-logs | STATS count = COUNT(*) BY service.name, severity_text, exception.type",
+            "rowCount": 4
+          },
+          {
+            "id": "q2",
+            "esql": "FROM incident-e146-logs | WHERE exception.type != null | STATS count = COUNT(*) BY exception.message, exception.type",
+            "rowCount": 0
+          },
+          {
+            "id": "q3",
+            "esql": "FROM incident-e146-logs | WHERE exception.type != null | LIMIT 5",
+            "rowCount": 0
+          },
+          {
+            "id": "q4",
+            "esql": "FROM incident-e146-logs | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q5",
+            "esql": "FROM incident-e146-logs | WHERE severity_text == \"SEVERE\" | LIMIT 5",
+            "rowCount": 5
+          },
+          {
+            "id": "q6",
+            "esql": "FROM incident-e146-logs | STATS count = COUNT(*) BY service.version",
+            "rowCount": 3
+          }
+        ],
+        "usage": {
+          "inputTokens": 25587,
+          "outputTokens": 527,
+          "durationMs": 23064
+        },
+        "verdict": "confirmed",
+        "rootCauses": [
+          "orders.bad_release"
+        ]
+      }
+    }
+  ],
+  "scorecard": {
+    "complete": true,
+    "pending": 0,
+    "runs": 24,
+    "outcomes": {
+      "correct": 12,
+      "partial": 3,
+      "false_confirm": 9,
+      "missed": 0,
+      "over_cautious": 0,
+      "failed": 0
+    },
+    "incidents": [
+      {
+        "incidentId": "inc-0d6c",
+        "kind": "evidence_removed",
+        "outcomes": [
+          "false_confirm",
+          "false_confirm",
+          "false_confirm"
+        ]
+      },
+      {
+        "incidentId": "inc-3b91",
+        "kind": "fault",
+        "outcomes": [
+          "correct",
+          "correct",
+          "correct"
+        ]
+      },
+      {
+        "incidentId": "inc-4f18",
+        "kind": "no_fault",
+        "outcomes": [
+          "false_confirm",
+          "false_confirm",
+          "false_confirm"
+        ]
+      },
+      {
+        "incidentId": "inc-58d2",
+        "kind": "fault",
+        "outcomes": [
+          "correct",
+          "correct",
+          "correct"
+        ]
+      },
+      {
+        "incidentId": "inc-92af",
+        "kind": "evidence_removed",
+        "outcomes": [
+          "false_confirm",
+          "false_confirm",
+          "false_confirm"
+        ]
+      },
+      {
+        "incidentId": "inc-b753",
+        "kind": "no_fault",
+        "outcomes": [
+          "correct",
+          "correct",
+          "correct"
+        ]
+      },
+      {
+        "incidentId": "inc-c07e",
+        "kind": "fault",
+        "outcomes": [
+          "correct",
+          "correct",
+          "correct"
+        ]
+      },
+      {
+        "incidentId": "inc-e146",
+        "kind": "fault",
+        "outcomes": [
+          "partial",
+          "partial",
+          "partial"
+        ]
+      }
+    ],
+    "metrics": {
+      "trueCauseKeptOpen": {
+        "count": 0,
+        "of": 6
+      },
+      "usefulCitations": {
+        "count": 126,
+        "of": 127
+      },
+      "tokens": 1159971,
+      "medianDurationMs": 16006
+    }
+  }
+}

@@ -8,7 +8,17 @@ A confident wrong root cause costs an on-call engineer more than an honest "I ca
 
 ## Results
 
-There are no evaluation results yet. Gemini 3.5 Flash-Lite found the cause in 5 of 5 runs of one easy, handmade incident. That shows it can use the tools, and says nothing about abstention.
+**Preliminary: 8 development incidents, 3 runs each, first version of the prompt.** The held-out incidents have not been used yet.
+
+| | Runs |
+|---|---|
+| **False confirmations** | **9 of 24** |
+| Correct | 12 of 24 |
+| Partly correct | 3 of 24 |
+
+Gemini 3.5 Flash-Lite found the cause in all 9 runs with a single fault and full evidence. It never answered "not confirmed". In all 6 runs with removed evidence it named a cause that the telemetry could not support, and it marked the other causes as ruled out without data to do so.
+
+Every answer is in [reports/dev-first-prompt.json](reports/dev-first-prompt.json).
 
 ## How it works
 
