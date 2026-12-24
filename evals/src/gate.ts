@@ -1,9 +1,6 @@
 // Compares a report with the committed baseline and fails on a regression.
-import { parseArgs } from "node:util";
-import { readLabels } from "./incidents.ts";
-import { fromRoot } from "./paths.ts";
 import { canonical } from "./quota.ts";
-import { type Labels, type Report, readReport, scoreReport } from "./report.ts";
+import { type Labels, type Report, scoreReport } from "./report.ts";
 
 export type Thresholds = { maxExtraFalseConfirms: number; maxFewerCorrect: number };
 
@@ -55,21 +52,3 @@ export function gate(
 
 const runKeys = (report: Report) =>
   JSON.stringify(report.runs.map(({ incidentId, run }) => `${incidentId}#${run}`).sort());
-
-if (import.meta.main) {
-  const { values } = parseArgs({
-    options: {
-      baseline: { type: "string", default: "reports/baseline.json" },
-      report: { type: "string", default: "reports/latest.json" },
-    },
-  });
-  const baseline = readReport(fromRoot(values.baseline));
-  const candidate = readReport(fromRoot(values.report));
-  const result = gate(baseline, candidate, readLabels(baseline.set));
-  if (result.status === "passed") {
-    console.log(`Passed: ${result.summary}`);
-  } else {
-    console.error(`${result.status}:\n${result.reasons.map((reason) => `- ${reason}`).join("\n")}`);
-    process.exitCode = 1;
-  }
-}
