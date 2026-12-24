@@ -19,7 +19,7 @@ from investigator.settings import Settings
 # Google resets daily quotas at midnight Pacific time.
 QUOTA_DAY = ZoneInfo("America/Los_Angeles")
 MAX_ATTEMPTS = 6
-CALL_TIMEOUT_SECONDS = 60
+CALL_TIMEOUT_SECONDS = 90
 
 
 class QuotaExhausted(Exception):
@@ -135,7 +135,10 @@ class Gemini:
     ) -> None:
         # One attempt: retries must go through the call log to respect the quota.
         self._chat = ChatGoogleGenerativeAI(
-            model=settings.model_id, google_api_key=api_key, max_retries=1
+            model=settings.model_id,
+            google_api_key=api_key,
+            max_retries=1,
+            thinking_level=settings.thinking_level,
         )
         self._tools = tools
         self._calls = calls

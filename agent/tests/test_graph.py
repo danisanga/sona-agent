@@ -94,15 +94,42 @@ def test_queries_then_concludes() -> None:
     assert conclusion.verdict is Verdict.CONFIRMED
     assert conclusion.root_causes == [Cause.SLOW_QUERY]
     assert called == ["run_esql"]
-    assert (budget.input_tokens, budget.output_tokens) == (20, 2)
-    assert model.seen[-1][-1].content == "query id: q1"
+    assert (budget.input_tokens, budget.output_tokens) == (30, 3)
+    assert model.seen[1][-1].content == "query id: q1"
 
 
 def test_invalid_conclusion_is_sent_back_for_correction() -> None:
     model = ScriptedModel(says((CONCLUDE, CONTRADICTORY)), says((CONCLUDE, CONFIRMED)))
     conclusion, _, _ = start(model)
     assert conclusion.verdict is Verdict.CONFIRMED
-    assert "rootCauses must be non-empty exactly when" in str(model.seen[-1][-1].content)
+    assert "rootCauses must be non-empty exactly when" in str(model.seen[1][-1].content)
+
+
+def test_a_confirmed_cause_is_reviewed_once_and_can_be_withdrawn() -> None:
+    withdrawn = {**CONFIRMED, "verdict": "not_confirmed", "rootCauses": []}
+    model = ScriptedModel(
+        says((CONCLUDE, CONFIRMED)), says(("run_esql", QUERY)), says((CONCLUDE, withdrawn))
+    )
+    conclusion, _, called = start(model)
+    assert "skeptical colleague" in str(model.seen[1][-1].content)
+    assert called == ["run_esql"]
+    assert conclusion.verdict is Verdict.NOT_CONFIRMED
+
+
+def test_other_verdicts_are_not_reviewed() -> None:
+    model = ScriptedModel(
+        says((CONCLUDE, {**CONFIRMED, "verdict": "no_incident", "rootCauses": []}))
+    )
+    start(model)
+    assert len(model.seen) == 1
+
+
+def test_the_draft_stands_when_the_review_gives_nothing_valid() -> None:
+    model = ScriptedModel(says((CONCLUDE, CONFIRMED)), says((CONCLUDE, CONTRADICTORY)))
+    model._concludes = CONTRADICTORY
+    conclusion, budget, _ = start(model)
+    assert conclusion.verdict is Verdict.CONFIRMED
+    assert budget.model_calls <= Limits().model_calls
 
 
 def test_text_without_a_tool_call_gets_a_reminder() -> None:
@@ -114,10 +141,10 @@ def test_text_without_a_tool_call_gets_a_reminder() -> None:
 @pytest.mark.parametrize(
     ("limits", "tool_calls", "model_calls"),
     [
-        pytest.param(Limits(tool_calls=3), 3, 4, id="tool calls"),
-        pytest.param(Limits(model_calls=5), 3, 4, id="model calls"),
-        pytest.param(Limits(tokens=22), 2, 3, id="tokens"),
-        pytest.param(Limits(seconds=150), 2, 3, id="time"),
+        pytest.param(Limits(tool_calls=3), 3, 5, id="tool calls"),
+        pytest.param(Limits(model_calls=5), 2, 4, id="model calls"),
+        pytest.param(Limits(tokens=22), 2, 4, id="tokens"),
+        pytest.param(Limits(seconds=150), 2, 4, id="time"),
     ],
 )
 def test_reaching_a_limit_still_gives_a_conclusion(
@@ -126,7 +153,7 @@ def test_reaching_a_limit_still_gives_a_conclusion(
     model = ScriptedModel(says(("run_esql", QUERY)))
     conclusion, budget, called = start(model, limits, Clock())
     assert conclusion.verdict is Verdict.CONFIRMED
-    assert model.forced == 1
+    assert model.forced == 2
     assert (len(called), budget.model_calls) == (tool_calls, model_calls)
 
 
@@ -140,7 +167,7 @@ def test_no_verdict_is_invented_when_the_model_never_concludes() -> None:
     model = ScriptedModel(says(("run_esql", QUERY)), concludes=CONTRADICTORY)
     with pytest.raises(InvestigationFailed):
         start(model, Limits(tool_calls=1))
-    assert model.forced == 2
+    assert model.forced == 3
 
 
 def test_model_calls_never_exceed_the_limit() -> None:
@@ -184,8 +211,8 @@ def test_run_records_queries_from_the_server_not_the_model(
         run(tmp_path, incident.url, Settings.from_env({}), lambda tools, stopwatch: model)
     )
     assert [(q.id, q.esql, q.row_count) for q in result.queries] == [("q1", QUERY["query"], 1)]
-    assert result.usage.input_tokens == 30
-    replies = [str(message.content) for message in model.seen[-1][-2:]]
+    assert result.usage.input_tokens == 40
+    replies = [str(message.content) for message in model.seen[2][-2:]]
     assert replies[0].startswith("Error: ")
     assert "Only incident-7e57a-* indices are available" in replies[0]
 

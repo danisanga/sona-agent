@@ -10,7 +10,7 @@ import { type Outcome, outcomes, score } from "./score.ts";
 /** What can change an answer. Reports are comparable only when model and settings match. */
 export const AgentVersion = z.strictObject({
   modelId: z.string(),
-  settings: z.record(z.string(), z.number()),
+  settings: z.record(z.string(), z.union([z.number(), z.string()])),
   promptVersion: z.string(),
 });
 export type AgentVersion = z.infer<typeof AgentVersion>;

@@ -18,7 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from opentelemetry.trace import SpanKind
 from pydantic import ValidationError
 
-from investigator.contract import Conclusion, Incident
+from investigator.contract import Conclusion, Incident, Verdict
 from investigator.limits import Budget
 from investigator.model import Model
 from investigator.telemetry import tracer
@@ -38,6 +38,8 @@ CONCLUDE_TOOL: dict[str, Any] = json.loads((PROMPTS / "conclude.json").read_text
 
 class State(TypedDict):
     messages: Annotated[list[AnyMessage], add]
+    # A confirmed cause is a draft until the model has reviewed it.
+    draft: Conclusion | None
     conclusion: Conclusion | None
 
 
@@ -46,6 +48,8 @@ async def investigate(
 ) -> Conclusion:
     async def think(state: State) -> dict[str, Any]:
         if budget.exhausted():
+            if state["draft"]:
+                return {"conclusion": state["draft"]}
             raise InvestigationFailed("The model did not give a valid conclusion within its limits")
         concluding = budget.must_conclude()
         messages = state["messages"]
@@ -89,7 +93,7 @@ async def investigate(
         call = next(call for call in calls if call["name"] == CONCLUDE)
         try:
             # Through JSON, because strict models accept enum names only from JSON.
-            return {"conclusion": Conclusion.model_validate_json(json.dumps(call["args"]))}
+            conclusion = Conclusion.model_validate_json(json.dumps(call["args"]))
         except ValidationError as error:
             problems = "; ".join(
                 f"{'.'.join(map(str, item['loc']))}: {item['msg']}" for item in error.errors()
@@ -101,10 +105,20 @@ async def investigate(
                 ]
             }
 
+        if conclusion.verdict is Verdict.CONFIRMED and not state["draft"]:
+            review = (PROMPTS / "review.md").read_text()
+            return {
+                "draft": conclusion,
+                "messages": [_reply(c, review if c is call else "Not run.") for c in calls],
+            }
+        return {"conclusion": conclusion}
+
     async def remind(state: State) -> dict[str, Any]:
         return {"messages": [HumanMessage("Continue by calling a tool, or call `conclude`.")]}
 
-    def next_step(state: State) -> Literal["query", "conclude", "remind"]:
+    def next_step(state: State) -> Literal["query", "conclude", "remind", "__end__"]:
+        if state["conclusion"]:
+            return "__end__"
         names = {call["name"] for call in _tool_calls(state)}
         if CONCLUDE in names:
             return "conclude"
@@ -132,6 +146,7 @@ async def investigate(
                 f"Incident id: {incident.incident_id}"
             ),
         ],
+        "draft": None,
         "conclusion": None,
     }
     with tracer().start_as_current_span("invoke_agent investigator") as span:

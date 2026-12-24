@@ -6,8 +6,8 @@ from contextlib import contextmanager
 
 from investigator.settings import Limits
 
-# Kept back so the model can conclude, and correct itself once.
-CONCLUDING_CALLS = 2
+# Kept back so the model can conclude, review its conclusion, and correct an invalid one.
+CONCLUDING_CALLS = 3
 
 
 class Stopwatch:

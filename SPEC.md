@@ -96,7 +96,7 @@ A small MCP server in Python, read-only, with three tools:
 - Errors return a short message the agent can act on.
 
 ### R4. Agent
-- LangGraph loop: form hypotheses, query, update hypotheses, conclude.
+- LangGraph loop: form hypotheses, query, update hypotheses, conclude. A `confirmed` conclusion is sent back once for the model to review before it is accepted.
 - Input: alert text, time window, cause taxonomy and an opaque incident id. No label or incident kind.
 - If the model gives no valid conclusion within its limits, the run fails. Code never invents a verdict.
 - Hard limits per investigation: 15 tool calls, 16 model calls, 5 minutes and a configurable token cap. Time spent waiting for the API's rate limit does not count towards the 5 minutes. When a limit is reached, the agent must conclude with what it has.
@@ -104,7 +104,7 @@ A small MCP server in Python, read-only, with three tools:
 - Investigation also stops early enough to leave time and tokens for the conclusion and its retry.
 - If the retry is also invalid, the agent exits with an error and the run is scored `failed`. It never falls back to a default verdict: a default `not_confirmed` would score `correct` on removed-evidence incidents.
 - Citing a query id that does not exist does not trigger a retry; scoring measures it (R7).
-- Default model: `gemini-3.5-flash-lite`. The model is set by configuration (`MODEL_ID`), not code, and the key is read from `GEMINI_API_KEY`.
+- Default model: `gemini-3.5-flash-lite`, with its thinking level set to `high` (`THINKING_LEVEL`). The model's own default is `minimal`. The model is set by configuration (`MODEL_ID`), not code, and the key is read from `GEMINI_API_KEY`.
 - Emits OpenTelemetry spans for the run, each model call and each tool call, using the GenAI semantic conventions.
 
 ### R5. Free-tier operation
