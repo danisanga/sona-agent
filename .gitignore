@@ -14,7 +14,7 @@ coverage/
 
 # Java
 .gradle/
-build/
+testbed/**/build/
 
 # Generated results; only named reports are committed
 out/
