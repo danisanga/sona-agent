@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-70ca",
+  "alert": "orders: p95 latency of POST /orders above 1 s",
+  "window": {
+    "start": "2026-12-24T17:12:11.684Z",
+    "end": "2026-12-24T17:17:11.668Z"
+  }
+}

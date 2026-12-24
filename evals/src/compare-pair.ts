@@ -9,14 +9,15 @@ import { incidentDirectory } from "./paths.ts";
 const PERIOD_SECONDS = 60;
 
 /** Numbers and ids vary between any two recordings, so messages are compared without them. */
-const template = (text: string) => text.replaceAll(/[0-9a-f]{8,}|\d+/g, "#").slice(0, 110);
+const withoutNumbers = (text: string) => text.replaceAll(/[0-9a-f]{8,}|\d+/g, "#");
+const template = (text: string) => withoutNumbers(text).slice(0, 110);
 
 function signalName({ signal, doc }: FixtureLine): string {
   if (signal !== "logs") {
     const status = (doc.status as { code?: string } | undefined)?.code ?? "Unset";
     return `span ${doc.name} (${status})`;
   }
-  return `log ${doc.severity_text}: ${template((doc.body as { text?: string } | undefined)?.text ?? "")}`;
+  return `log ${doc.severity_text ?? "exception"}: ${template((doc.body as { text?: string } | undefined)?.text ?? "")}`;
 }
 
 function percentile(values: number[], share: number): number {
@@ -44,6 +45,29 @@ export function summarize(lines: readonly FixtureLine[], windowStart: string) {
       return [key, `${group.length}${times}`];
     }),
   );
+}
+
+/** Different in every recording, whatever its cause. */
+const unique = /^(@timestamp|trace_id|span_id|parent_span_id|duration|.*service\.instance\.id)$/;
+
+function* fieldsOf(value: object, path = ""): Generator<[string, unknown]> {
+  for (const [name, field] of Object.entries(value)) {
+    if (field !== null && typeof field === "object") yield* fieldsOf(field, `${path}${name}.`);
+    else yield [path + name, field];
+  }
+}
+
+/** Every field with its value, apart from numbers and ids, and how often it occurs. */
+export function countFieldValues(lines: readonly FixtureLine[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const { signal, doc } of lines) {
+    for (const [name, value] of fieldsOf(doc)) {
+      if (unique.test(name)) continue;
+      const key = `${signal} ${name} ${withoutNumbers(String(value))}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
 }
 
 if (import.meta.main) {

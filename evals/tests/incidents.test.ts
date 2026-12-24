@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { countFieldValues } from "../src/compare-pair.ts";
 import { Incident } from "../src/contract.ts";
 import { readFixture } from "../src/fixture.ts";
 import { incidentIds, readLabels } from "../src/incidents.ts";
@@ -37,6 +38,22 @@ describe.each(all)("$set/$id", ({ set, id }) => {
   test.runIf(removal)("repeating the removal gives the same fixture", () => {
     const recording = readFixture(`${directory}/recording.ndjson.gz`);
     if (removal) expect(removeEvidence(removal, recording, incident.window.start)).toEqual(lines);
+  });
+});
+
+describe.each([
+  ["pair A", "inc-92af", "inc-0d6c"],
+  ["pair B", "inc-70ca", "inc-de29"],
+])("%s", (_, first, second) => {
+  test("has the same field values, equally often, whichever the cause", () => {
+    const [a, b] = [first, second].map((id) =>
+      countFieldValues(readFixture(`${incidentDirectory(id)}/fixture.ndjson.gz`)),
+    ) as [Map<string, number>, Map<string, number>];
+    expect([...a.keys()].sort()).toEqual([...b.keys()].sort());
+    for (const [value, count] of a) {
+      // The end of the window can cut off a few requests.
+      expect(Math.abs(count - (b.get(value) ?? 0)), value).toBeLessThanOrEqual(3);
+    }
   });
 });
 
