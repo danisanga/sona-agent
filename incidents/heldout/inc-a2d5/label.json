@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-a2d5",
+  "justification": "Used connections climb to 10 and stay there while queries remain fast.",
+  "kind": "fault",
+  "causes": [
+    "orders.connection_leak"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-1c84",
+  "alert": "orders: more than 5% of POST /orders requests fail",
+  "window": {
+    "start": "2026-12-24T17:59:27.687Z",
+    "end": "2026-12-24T18:04:27.689Z"
+  }
+}

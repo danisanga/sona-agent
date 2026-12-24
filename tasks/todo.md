@@ -117,8 +117,8 @@ A Spring Boot service with Postgres, plus the payments stub and a repeatable tra
 Attach the OpenTelemetry Java agent and a Collector.
 
 **Acceptance**
-- [ ] One order appears as a single trace across both services and the database
-- [ ] Logs carry trace ids, and pool metrics are present
+- [x] One order appears as a single trace across both services and the database
+- [x] Logs carry trace ids, and pool metrics are present
 
 **Verify:** Follow one order in Kibana  
 **Depends on:** 7  
@@ -179,8 +179,8 @@ Ends with a first public version, good enough for the CV.
 Every row of the scoring table, plus the secondary metrics.
 
 **Acceptance**
-- [ ] Each table row has a test, with 100% branch coverage in the scorer
-- [ ] Rescoring saved answers gives identical results
+- [x] Each table row has a test, with 100% branch coverage in the scorer
+- [x] Rescoring saved answers gives identical results
 
 **Verify:** `pnpm test --coverage`  
 **Depends on:** 11  
@@ -246,8 +246,8 @@ OpenTelemetry spans for the run, model calls and tool calls, stored in Elasticse
 The fault needed for the first removed-evidence pair.
 
 **Acceptance**
-- [ ] Pool usage climbs until requests time out
-- [ ] Distinguishable from a slow query when all evidence is present
+- [x] Pool usage climbs until requests time out
+- [x] Distinguishable from a slow query when all evidence is present
 
 **Verify:** Testcontainers integration test  
 **Depends on:** 9  
@@ -298,8 +298,8 @@ Takes the project from four incidents to the 16 in the spec.
 The last two faults, using the existing switch mechanism.
 
 **Acceptance**
-- [ ] Each changes its expected signal and passes the leak check
-- [ ] Two faults can be active at once
+- [x] Each changes its expected signal and passes the leak check
+- [x] Two faults can be active at once
 
 **Verify:** Testcontainers integration tests  
 **Depends on:** 17  
@@ -311,8 +311,8 @@ The last two faults, using the existing switch mechanism.
 3 single faults, 1 double, pair A and 2 no-fault alerts.
 
 **Acceptance**
-- [ ] 8 incidents pass the leak check and load cleanly
-- [ ] Each label has a one-line justification
+- [x] 8 incidents pass the leak check and load cleanly
+- [x] Each label has a one-line justification
 
 **Verify:** Scripted agents over the full development set  
 **Depends on:** 18, 20  
@@ -350,9 +350,9 @@ Improve the agent on the development set, freeze it, then run it 3 times unchang
 The same mix as the development set, using pair B.
 
 **Acceptance**
-- [ ] 8 incidents pass the leak check
-- [ ] A decision record covers pair B
-- [ ] No agent run has used them
+- [x] 8 incidents pass the leak check
+- [x] A decision record covers pair B
+- [x] No agent run has used them
 
 **Verify:** Scripted agents only  
 **Depends on:** 21  
