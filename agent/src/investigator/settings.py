@@ -53,7 +53,7 @@ class Settings:
 
 def prompt_version() -> str:
     """Covers the prompts and the tool descriptions, because the model reads both."""
-    files = [*(SOURCE / "investigator/prompts").glob("*.md"), *(SOURCE / "tools").glob("*.py")]
+    files = [*(SOURCE / "investigator/prompts").iterdir(), *(SOURCE / "tools").glob("*.py")]
     digest = hashlib.sha256()
     for file in sorted(files):
         digest.update(file.name.encode() + b"\0" + file.read_bytes() + b"\0")

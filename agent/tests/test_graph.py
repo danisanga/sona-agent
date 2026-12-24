@@ -15,8 +15,8 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from investigator.cli import run
-from investigator.contract import Cause, Conclusion, Incident, TimeWindow, Verdict
-from investigator.graph import CONCLUDE, InvestigationFailed, investigate
+from investigator.contract import Cause, Conclusion, HypothesisStatus, Incident, TimeWindow, Verdict
+from investigator.graph import CONCLUDE, CONCLUDE_TOOL, InvestigationFailed, investigate
 from investigator.limits import Budget, Stopwatch
 from investigator.settings import Limits, Settings
 
@@ -203,3 +203,12 @@ def test_one_investigation_is_one_trace() -> None:
     chat = spans["chat fake"].attributes or {}
     assert chat["gen_ai.usage.input_tokens"] == 10
     assert (spans["execute_tool run_esql"].attributes or {})["gen_ai.tool.name"] == "run_esql"
+
+
+def test_conclude_tool_offers_exactly_what_the_contract_accepts() -> None:
+    fields = CONCLUDE_TOOL["parameters"]["properties"]
+    hypothesis = fields["hypotheses"]["items"]["properties"]
+    assert fields["verdict"]["enum"] == list(Verdict)
+    assert fields["rootCauses"]["items"]["enum"] == list(Cause)
+    assert hypothesis["cause"]["enum"] == list(Cause)
+    assert set(hypothesis["status"]["enum"]) == set(HypothesisStatus)

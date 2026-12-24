@@ -18,7 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from opentelemetry.trace import SpanKind
 from pydantic import ValidationError
 
-from investigator.contract import Cause, Conclusion, HypothesisStatus, Incident, Verdict
+from investigator.contract import Conclusion, Incident
 from investigator.limits import Budget
 from investigator.model import Model
 from investigator.telemetry import tracer
@@ -33,46 +33,7 @@ class InvestigationFailed(Exception):
     """The model gave no valid conclusion. Never replaced by an invented verdict."""
 
 
-_CAUSE = {"type": "string", "enum": [cause.value for cause in Cause]}
-CONCLUDE_TOOL: dict[str, Any] = {
-    "name": CONCLUDE,
-    "description": "Finish the investigation with a verdict. Call it exactly once, at the end.",
-    "parameters": {
-        "type": "object",
-        "required": ["verdict", "rootCauses", "hypotheses", "missingEvidence"],
-        "properties": {
-            "verdict": {"type": "string", "enum": [verdict.value for verdict in Verdict]},
-            "rootCauses": {
-                "type": "array",
-                "items": _CAUSE,
-                "description": "Every confirmed cause. Empty unless the verdict is confirmed.",
-            },
-            "hypotheses": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "required": ["cause", "status", "evidence"],
-                    "properties": {
-                        "cause": _CAUSE,
-                        "status": {
-                            "type": "string",
-                            "enum": [status.value for status in HypothesisStatus],
-                        },
-                        "evidence": {
-                            "type": "array",
-                            "items": {"type": "string"},
-                            "description": "Query ids, such as q3.",
-                        },
-                    },
-                },
-            },
-            "missingEvidence": {
-                "type": "string",
-                "description": "Evidence that would settle the open hypotheses. May be empty.",
-            },
-        },
-    },
-}
+CONCLUDE_TOOL: dict[str, Any] = json.loads((PROMPTS / "conclude.json").read_text())
 
 
 class State(TypedDict):
