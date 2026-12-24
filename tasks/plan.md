@@ -17,7 +17,7 @@ Task details and checkboxes: `tasks/todo.md`
 
 ## Who writes what
 
-The evaluation suite is where TypeScript is learned, and it will come up in interviews. Recommended: the author writes `evals/` personally, with AI for review and explanations. The testbed and agent use familiar languages, so more of that work can be delegated.
+AI writes all the code, including `evals/`. The author reviews it once the spec is complete.
 
 ## Dependency overview
 

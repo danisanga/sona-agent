@@ -28,9 +28,9 @@ Set up the three toolchains and a pinned local Elastic stack on a Basic license.
 The JSON Schema from R6, with matching Pydantic and Zod models.
 
 **Acceptance**
-- [ ] The same valid and invalid example files give the same result in Python and TypeScript
-- [ ] `rootCauses` is rejected unless the verdict is `confirmed`
-- [ ] Incident input and label are separate files, so the agent can receive one without the other
+- [x] The same valid and invalid example files give the same result in Python and TypeScript
+- [x] `rootCauses` is rejected unless the verdict is `confirmed`
+- [x] Incident input and label are separate files, so the agent can receive one without the other
 
 **Verify:** `pytest` and `pnpm test` contract tests  
 **Depends on:** 1  
@@ -55,9 +55,9 @@ A CI workflow for lint, types and tests, with no model calls.
 `load` puts one incident into ordinary indices. Start with a small handmade incident, so the agent can be tested before the Java testbed exists.
 
 **Acceptance**
-- [ ] Data lands in `incident-<opaque id>-*`, and loading twice gives the same documents
-- [ ] Recorded timestamps are preserved
-- [ ] The label is never loaded
+- [x] Data lands in `incident-<opaque id>-*`, and loading twice gives the same documents
+- [x] Recorded timestamps are preserved
+- [x] The label is never loaded
 
 **Verify:** Integration test, then an ES|QL count in Kibana  
 **Depends on:** 2  
@@ -69,9 +69,9 @@ A CI workflow for lint, types and tests, with no model calls.
 The MCP server with `list_signals`, `run_esql` and `get_trace`.
 
 **Acceptance**
-- [ ] Queries on any index outside the session's incident are rejected
-- [ ] Row and time limits apply, and errors are short and actionable
-- [ ] The server records query id, text and row count
+- [x] Queries on any index outside the session's incident are rejected
+- [x] Row and time limits apply, and errors are short and actionable
+- [x] The server records query id, text and row count
 
 **Verify:** `pytest` against a real Elasticsearch  
 **Depends on:** 4  
@@ -83,9 +83,9 @@ The MCP server with `list_signals`, `run_esql` and `get_trace`.
 The LangGraph loop: hypotheses, queries, conclusion. The highest-risk task, so it comes early.
 
 **Acceptance**
-- [ ] `investigate` writes a file that passes the contract
-- [ ] The model never fills in `queries` or `usage`
-- [ ] A scripted fake model covers the graph's paths without API calls
+- [x] `investigate` writes a file that passes the contract
+- [x] The model never fills in `queries` or `usage`
+- [x] A scripted fake model covers the graph's paths without API calls
 
 **Verify:** `pytest`, then 5 real runs on the handmade incident  
 **Depends on:** 5  
@@ -95,17 +95,17 @@ The LangGraph loop: hypotheses, queries, conclusion. The highest-risk task, so i
 ### Checkpoint A: is the free model good enough?
 
 - [ ] Real Flash-Lite quotas read in AI Studio and written into the configuration and spec
-- [ ] At least 4 of 5 real runs give valid output using sensible queries; the verdict may be wrong
+- [x] At least 4 of 5 real runs give valid output using sensible queries; the verdict may be wrong
 - [ ] If not: improve tool descriptions, then try another free Gemini model, before building the testbed
-- [ ] Tokens and calls per investigation recorded
+- [x] Tokens and calls per investigation recorded: 5 of 5 correct on the handmade incident, 37,000-70,000 tokens and about 11 model calls each
 
 ### Task 7: Build the `orders` and `payments` services
 
 A Spring Boot service with Postgres, plus the payments stub and a repeatable traffic generator.
 
 **Acceptance**
-- [ ] An order request writes to Postgres and calls `payments`
-- [ ] Traffic runs at a fixed, configurable rate
+- [x] An order request writes to Postgres and calls `payments`
+- [x] Traffic runs at a fixed, configurable rate
 
 **Verify:** `./testbed/gradlew -p testbed test`, then run the testbed profile  
 **Depends on:** 1  
@@ -130,8 +130,8 @@ Attach the OpenTelemetry Java agent and a Collector.
 A switch that slows one query without leaving a trace of the switch itself.
 
 **Acceptance**
-- [ ] The fault raises database span duration; switching it off restores normal behaviour
-- [ ] Fault names and control calls do not appear in telemetry
+- [x] The fault raises database span duration; switching it off restores normal behaviour
+- [x] Fault names and control calls do not appear in telemetry
 
 **Verify:** Testcontainers integration test  
 **Depends on:** 8  
@@ -143,8 +143,8 @@ A switch that slows one query without leaving a trace of the switch itself.
 `record` produces traffic, optionally a fault, and exports the window as a fixture.
 
 **Acceptance**
-- [ ] Produces one fault and one no-fault incident, each 5 MB or less compressed
-- [ ] The leak check fails on a planted fault name and passes on the real fixtures
+- [x] Produces one fault and one no-fault incident, each 5 MB or less compressed
+- [x] The leak check fails on a planted fault name and passes on the real fixtures
 
 **Verify:** `pnpm test`, then record and reload both incidents  
 **Depends on:** 4, 9  
@@ -192,9 +192,9 @@ Every row of the scoring table, plus the secondary metrics.
 Three fake agents: always confirm, always not confirmed, and one that reads the labels.
 
 **Acceptance**
-- [ ] The label reader scores perfectly
-- [ ] The other two are clearly penalised
-- [ ] Runs without the API and as part of CI
+- [x] The label reader scores perfectly
+- [x] The other two are clearly penalised
+- [x] Runs without the API and as part of CI
 
 **Verify:** `pnpm test`  
 **Depends on:** 12  
@@ -206,9 +206,9 @@ Three fake agents: always confirm, always not confirmed, and one that reads the 
 Call spacing, saving after each run, clean stop and `--resume`.
 
 **Acceptance**
-- [ ] A simulated quota error leaves runs pending, never `failed`
-- [ ] Resume runs only what is missing, and refuses if model, settings or prompt changed
-- [ ] No more calls per minute than configured
+- [x] A simulated quota error leaves runs pending, never `failed`
+- [x] Resume runs only what is missing, and refuses if model, settings or prompt changed
+- [x] No more calls per minute than configured
 
 **Verify:** Tests with a fake API and a fake clock  
 **Depends on:** 11  
@@ -220,8 +220,8 @@ Call spacing, saving after each run, clean stop and `--resume`.
 15 tool calls, 16 model calls, 5 minutes and a token cap.
 
 **Acceptance**
-- [ ] Reaching any limit still produces a valid conclusion
-- [ ] Rate-limit waiting does not count as investigation time
+- [x] Reaching any limit still produces a valid conclusion
+- [x] Rate-limit waiting does not count as investigation time
 
 **Verify:** `pytest` with the fake model  
 **Depends on:** 6  
@@ -324,8 +324,8 @@ The last two faults, using the existing switch mechanism.
 `gate` compares a report with the baseline.
 
 **Acceptance**
-- [ ] Fails and passes exactly at the configured thresholds
-- [ ] Rejects incomplete reports and reports from another model or settings
+- [x] Fails and passes exactly at the configured thresholds
+- [x] Rejects incomplete reports and reports from another model or settings
 
 **Verify:** `pnpm test`  
 **Depends on:** 12, 14  

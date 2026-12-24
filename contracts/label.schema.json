@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Label",
+  "description": "The correct answer. Read by the scorer, never by the agent.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "incidentId",
+        "kind",
+        "causes",
+        "justification"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1"
+        },
+        "incidentId": {
+          "type": "string",
+          "pattern": "^inc-[0-9a-f]{4,}$"
+        },
+        "kind": {
+          "const": "fault"
+        },
+        "causes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cause"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "incidentId",
+        "kind",
+        "trueCause",
+        "justification"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1"
+        },
+        "incidentId": {
+          "type": "string",
+          "pattern": "^inc-[0-9a-f]{4,}$"
+        },
+        "kind": {
+          "const": "evidence_removed"
+        },
+        "trueCause": {
+          "$ref": "#/$defs/cause"
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "incidentId",
+        "kind",
+        "justification"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1"
+        },
+        "incidentId": {
+          "type": "string",
+          "pattern": "^inc-[0-9a-f]{4,}$"
+        },
+        "kind": {
+          "const": "no_fault"
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "cause": {
+      "description": "The cause taxonomy. The last two are decoys and are never injected.",
+      "enum": [
+        "orders.connection_leak",
+        "postgres.slow_query",
+        "payments.latency",
+        "orders.bad_release",
+        "payments.unavailable",
+        "orders.memory_pressure"
+      ]
+    }
+  }
+}

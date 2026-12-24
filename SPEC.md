@@ -89,14 +89,21 @@ A small MCP server in Python, read-only, with three tools:
 | `get_trace` | Return all spans of one trace |
 
 - Each session is bound to one incident. The server rejects queries on any other index.
-- The Elasticsearch API key can only read `incident-*`.
-- The server gives every query an id and records its text and row count. The model cannot edit that record.
+- `load` creates an Elasticsearch API key that can only read that incident's indices, so Elasticsearch enforces the same boundary. The agent never receives the administrator's password.
+- The server gives every successful query an id and records its text and row count. The model cannot edit that record.
+- `list_signals` also returns one query id, for a single recorded query with the document count, time range and services of each index. This lets the agent cite evidence that is missing. The field list comes from a separate Elasticsearch call and is not part of the recorded query.
+- The `run_esql` description tells the agent to check for absence with `STATS COUNT(*)`, which returns a row containing 0, because R7 only credits cited queries that returned rows.
 - Errors return a short message the agent can act on.
 
 ### R4. Agent
 - LangGraph loop: form hypotheses, query, update hypotheses, conclude.
 - Input: alert text, time window, cause taxonomy and an opaque incident id. No label or incident kind.
+- If the model gives no valid conclusion within its limits, the run fails. Code never invents a verdict.
 - Hard limits per investigation: 15 tool calls, 16 model calls, 5 minutes and a configurable token cap. Time spent waiting for the API's rate limit does not count towards the 5 minutes. When a limit is reached, the agent must conclude with what it has.
+- At most 14 model calls investigate. The last two are reserved: one to conclude, and one to retry if the conclusion breaks the output contract. The retry includes the validation error. One model call may request several tools.
+- Investigation also stops early enough to leave time and tokens for the conclusion and its retry.
+- If the retry is also invalid, the agent exits with an error and the run is scored `failed`. It never falls back to a default verdict: a default `not_confirmed` would score `correct` on removed-evidence incidents.
+- Citing a query id that does not exist does not trigger a retry; scoring measures it (R7).
 - Default model: `gemini-3.5-flash-lite`. The model is set by configuration (`MODEL_ID`), not code, and the key is read from `GEMINI_API_KEY`.
 - Emits OpenTelemetry spans for the run, each model call and each tool call, using the GenAI semantic conventions.
 
@@ -107,7 +114,7 @@ A small MCP server in Python, read-only, with three tools:
 - A development evaluation makes at most 24 x 16 = 384 model calls, so plan for one evaluation per day.
 - The evaluator spaces out calls to respect the per-minute limit.
 - Each finished investigation is saved immediately. When the daily quota runs out, `evaluate` stops cleanly, and `--resume` continues later with only the missing runs.
-- Quota errors are never scored as `failed`; that run stays pending. A report with pending runs is marked incomplete, and the gate rejects it.
+- Quota errors, and outages of the Gemini API that outlast the retries, are never scored as `failed`; that run stays pending. A report with pending runs is marked incomplete, and the gate rejects it.
 - Every report records the model id, settings, prompt version and dates. `--resume` refuses to continue if any of the first three changed.
 - Only synthetic telemetry is sent to the API.
 
@@ -132,8 +139,14 @@ One JSON Schema in `contracts/`, used by both Python and TypeScript.
 ```
 
 - `verdict` is `confirmed`, `not_confirmed` or `no_incident`.
-- `rootCauses` is non-empty only when the verdict is `confirmed`.
+- `rootCauses` has at least one cause when the verdict is `confirmed`, and is empty otherwise. It never repeats a cause.
+- A hypothesis is `open`, `ruled_out` or `supported`.
+- `evidence` lists query ids. Citing an id that does not exist is valid output: scoring measures it (R7).
 - `queries` and `usage` are filled in by code, never by the model.
+
+Each incident also has two separate files, each with its own schema, so the agent can receive one without the other:
+- `incident.json`, the agent's input: opaque id, alert text and time window.
+- `label.json`, for the scorer only: `fault` with its causes, `evidence_removed` with the true cause, or `no_fault`, plus a one-line justification.
 
 ### R7. Scoring
 Deterministic, with no LLM judge. Every run gets exactly one outcome:
@@ -197,6 +210,7 @@ pnpm --dir evals install --frozen-lockfile
 # Record incidents (only when fixtures change)
 docker compose --profile testbed up -d --build --wait
 pnpm --dir evals record --incident <id>
+pnpm --dir evals record --incident <id> --remove-only    # Repeat the evidence removal
 
 # Investigate one incident
 pnpm --dir evals load --incident <id>
@@ -205,6 +219,7 @@ uv run --project agent investigate --incident <id> --out out/<id>.json
 # Evaluate
 pnpm --dir evals evaluate --set dev --runs 3 --out reports/latest.json
 pnpm --dir evals evaluate --resume reports/latest.json   # After a quota stop
+pnpm --dir evals evaluate --agent label-reader --out out/check.json   # Scripted agent, no model
 pnpm --dir evals gate --baseline reports/baseline.json --report reports/latest.json
 
 # Test
@@ -225,7 +240,7 @@ pnpm --dir evals typecheck
 ```
 SPEC.md              This document
 docker-compose.yml   Elastic stack, plus the testbed profile
-contracts/           JSON Schemas: investigation, incident, report
+contracts/           JSON Schemas: investigation, incident, label
 testbed/             Java: orders service, payments stub, faults
 agent/
   src/tools/         MCP server
@@ -235,13 +250,14 @@ evals/
   src/               record, load, evaluate, score, gate
   tests/
 incidents/
+  handmade/          Small synthetic incident for trying the agent; never scored
   dev/               Alert, label and fixture per incident
   heldout/
 reports/             Committed baseline; other reports are ignored
 docs/decisions/      Short decision records
 ```
 
-The agent never reads `incidents/`. Only the evaluation code does.
+The agent never reads `incidents/`. Only the evaluation code does. `load` copies the alert and an API key to `out/incidents/<id>/`, which is all the agent receives.
 
 ## Code Style
 

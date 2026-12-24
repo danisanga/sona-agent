@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "kind": "fault",
+  "causes": [
+    "postgres.slow_query"
+  ],
+  "justification": "Database spans slow down while pool usage stays normal."
+}
