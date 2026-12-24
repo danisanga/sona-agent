@@ -101,4 +101,3 @@ Takes the project from four incidents to the 16 in the spec.
 ## Open Questions
 
 - Final name: needed at Checkpoint C.
-- Actual Flash-Lite quota: answered at Checkpoint A.

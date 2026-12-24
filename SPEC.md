@@ -110,7 +110,7 @@ A small MCP server in Python, read-only, with three tools:
 ### R5. Free-tier operation
 - The Google project behind the key has **no billing account**, so exceeding a quota causes an error, never a charge.
 - Quotas belong to the project, can change, and are shown in Google AI Studio. The per-minute and per-day limits are configuration, not constants.
-- Planning assumption, to confirm in AI Studio during milestone 1: 15 requests per minute and 500 per day for Flash-Lite.
+- Flash-Lite limits, read in AI Studio on 2026-12-24: 15 requests per minute, 250,000 input tokens per minute and 500 requests per day.
 - A development evaluation makes at most 24 x 16 = 384 model calls, so plan for one evaluation per day.
 - The evaluator spaces out calls to respect the per-minute limit.
 - Each finished investigation is saved immediately. When the daily quota runs out, `evaluate` stops cleanly, and `--resume` continues later with only the missing runs.
@@ -381,7 +381,6 @@ Each one works end to end before the next begins.
 ## Open Questions
 
 1. **Repository name?** Needed before the first public release. License: Apache 2.0 unless changed.
-2. **Actual Flash-Lite quota?** Read it in AI Studio once the project exists.
 
 ## Sources
 

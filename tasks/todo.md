@@ -43,7 +43,7 @@ A CI workflow for lint, types and tests, with no model calls.
 
 **Acceptance**
 - [ ] A failing test or type error blocks the pull request
-- [ ] The workflow uses no secrets
+- [x] The workflow uses no secrets
 
 **Verify:** Open a pull request with a deliberate error, then fix it  
 **Depends on:** 2  
@@ -94,7 +94,7 @@ The LangGraph loop: hypotheses, queries, conclusion. The highest-risk task, so i
 
 ### Checkpoint A: is the free model good enough?
 
-- [ ] Real Flash-Lite quotas read in AI Studio and written into the configuration and spec
+- [x] Real Flash-Lite quotas read in AI Studio and written into the configuration and spec
 - [x] At least 4 of 5 real runs give valid output using sensible queries; the verdict may be wrong
 - [ ] If not: improve tool descriptions, then try another free Gemini model, before building the testbed
 - [x] Tokens and calls per investigation recorded: 5 of 5 correct on the handmade incident, 37,000-70,000 tokens and about 11 model calls each
@@ -259,8 +259,8 @@ The fault needed for the first removed-evidence pair.
 Record a connection leak and a slow query, then remove pool metrics and database spans from both.
 
 **Acceptance**
-- [ ] Removal is a repeatable command, not a manual edit
-- [ ] A decision record shows that the remaining signals do not separate the causes
+- [x] Removal is a repeatable command, not a manual edit
+- [x] A decision record shows that the remaining signals do not separate the causes
 - [ ] `evaluate` scores both incidents
 
 **Verify:** Compare both recordings side by side with ES|QL  
