@@ -1,10 +1,10 @@
-# not-confirmed
+# Sona Agent
 
 An agent that investigates production alerts using telemetry in Elasticsearch, and an evaluation suite that measures one thing: **does the agent say "not confirmed" when the evidence does not support a root cause?**
 
 A confident wrong root cause costs an on-call engineer more than an honest "I can't tell yet". Public benchmarks for root cause analysis already measure general accuracy. This project is a small, inspectable test of abstention.
 
-> This is a portfolio project with a working title. It is not intended for production use.
+> This is a portfolio project. It is not intended for production use.
 
 ## Results
 

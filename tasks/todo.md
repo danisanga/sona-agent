@@ -1,4 +1,4 @@
-# Tasks: not-confirmed V1
+# Tasks: Sona Agent V1
 
 Spec: `SPEC.md`. Plan: `tasks/plan.md`.
 
@@ -284,10 +284,10 @@ README with the idea, a diagram, how to run it, early results and limitations.
 
 ### Checkpoint C: ready for the CV
 
-- [ ] Final name chosen
-- [ ] Employment contract checked for side-project and IP clauses
-- [ ] Repository public
-- [ ] Decide whether to continue to phases 3 and 4 or stop here
+- [x] Final name chosen: Sona Agent
+- [x] Employment contract: the author decided no check is needed
+- [x] Repository public
+- [x] Decided: finish V1 with the current model, compare models afterwards
 
 ## Phase 3: Full set and regression gate
 

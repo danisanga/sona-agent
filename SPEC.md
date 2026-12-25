@@ -1,7 +1,7 @@
-# Spec: not-confirmed — V1
+# Spec: Sona Agent — V1
 
 Status: approved (2026-12-23)
-`not-confirmed` is a working title; the final name is chosen before the first public release.
+The final name is Sona Agent. Internal identifiers, such as service and package names, keep the working title `not-confirmed`.
 This is a portfolio project. It is not intended for production use.
 
 ## Assumptions

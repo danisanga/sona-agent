@@ -1,4 +1,4 @@
-# Implementation Plan: not-confirmed V1
+# Implementation Plan: Sona Agent V1
 
 Source spec: `SPEC.md`
 Task details and checkboxes: `tasks/todo.md`
@@ -100,4 +100,4 @@ Takes the project from four incidents to the 16 in the spec.
 
 ## Open Questions
 
-- Final name: needed at Checkpoint C.
+- Final name: Sona Agent (decided 2026-12-25).
