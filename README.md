@@ -90,6 +90,18 @@ docker compose --profile testbed up -d --build --wait
 pnpm --dir evals record --incident inc-3b91
 ```
 
+## See what the agent did
+
+Each investigation is one trace in Elasticsearch, with a span for every model call and tool call.
+
+![One investigation in Kibana: model calls and the ES|QL queries they led to](docs/images/trace.jpg)
+
+In Kibana, open Discover, switch to ES|QL and run:
+
+```
+FROM traces-* | WHERE service.name == "not-confirmed-agent" | SORT @timestamp DESC
+```
+
 ## Tests
 
 The tests need Elasticsearch from `docker compose up`, but no model or key.

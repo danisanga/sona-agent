@@ -63,6 +63,9 @@ def create_server(elastic: Elastic, record: QueryRecord) -> MCPServer:
         Aggregate with STATS instead of reading raw rows. Example:
         FROM incident-<id>-traces | STATS p95 = PERCENTILE(duration, 95) BY
         minute = BUCKET(@timestamp, 1 minute), service.name, name | SORT minute
+        To count some rows: STATS errors = COUNT(*) WHERE http.response.status_code >= 500.
+        There is no COUNT_WHERE or CASE WHEN. Test for missing values with IS NULL and
+        IS NOT NULL, because comparing with null matches nothing.
         Span durations are in nanoseconds. Cite the returned query id as evidence.
         """
         return run(query)
