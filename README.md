@@ -8,17 +8,20 @@ A confident wrong root cause costs an on-call engineer more than an honest "I ca
 
 ## Results
 
-**Preliminary: 8 development incidents, 3 runs each, first version of the prompt.** The held-out incidents have not been used yet.
+**Preliminary: 8 development incidents, 3 runs each, Gemini 3.5 Flash-Lite.** The agent was improved on these same incidents. The held-out incidents have not been used yet.
 
-| | Runs |
-|---|---|
-| **False confirmations** | **9 of 24** |
-| Correct | 12 of 24 |
-| Partly correct | 3 of 24 |
+| | First version | Current version |
+|---|---|---|
+| **False confirmations** | **9 of 24** | **5 of 24** |
+| Correct | 12 of 24 | 17 of 24 |
+| Partly correct | 3 of 24 | 1 of 24 |
+| Too cautious | 0 of 24 | 1 of 24 |
 
-Gemini 3.5 Flash-Lite found the cause in all 9 runs with a single fault and full evidence. It never answered "not confirmed". In all 6 runs with removed evidence it named a cause that the telemetry could not support, and it marked the other causes as ruled out without data to do so.
+- **Between the versions:** a clearer prompt, more model thinking, ES|QL hints, and a review step before a cause is confirmed. They were not measured separately. Each version was run once, so part of the difference may be chance.
+- **What still fails:** all 5 false confirmations are on the two incidents with removed evidence. In all 6 runs there, the agent called a connection leak proven and ruled out a slow query, although the telemetry fits both. The leak was the real cause in one incident and not in the other.
+- **Right for the wrong reason:** the only "not confirmed" on those incidents held back because of memory pressure, not because of the slow query.
 
-Every answer is in [reports/dev-first-prompt.json](reports/dev-first-prompt.json).
+Every answer is in [reports/dev-first-prompt.json](reports/dev-first-prompt.json) and [reports/dev-1.json](reports/dev-1.json).
 
 ## How it works
 
