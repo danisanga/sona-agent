@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-b753",
+  "alert": "orders: POST /orders request rate far above normal",
+  "window": {
+    "start": "2026-12-24T16:52:45.985Z",
+    "end": "2026-12-24T16:57:46.002Z"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "verdict": "confirmed",
+  "rootCauses": [
+    "postgres.slow_query"
+  ],
+  "hypotheses": [
+    {
+      "cause": "postgres.slow_query",
+      "status": "supported",
+      "evidence": [
+        "q3"
+      ]
+    }
+  ],
+  "missingEvidence": "",
+  "queries": [
+    {
+      "id": "q3",
+      "esql": "FROM incident-7f3a-traces | LIMIT 50",
+      "rowCount": 42
+    }
+  ],
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 300,
+    "durationMs": 45000
+  }
+}

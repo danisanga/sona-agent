@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "alert": "",
+  "window": {
+    "start": "2026-12-24T10:00:00Z",
+    "end": "2026-12-24T10:15:00.500Z"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-92af",
+  "justification": "Orders time out waiting for a connection; without pool metrics and database spans, a leak and a blocked query look the same.",
+  "kind": "evidence_removed",
+  "trueCause": "orders.connection_leak"
+}

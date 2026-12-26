@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-de29",
+  "justification": "Orders take about 1.5 s longer; without outgoing calls, a slow query and slow payments look the same.",
+  "kind": "evidence_removed",
+  "trueCause": "postgres.slow_query"
+}

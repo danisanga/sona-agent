@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-f93b",
+  "justification": "SELECT spans grow to about 1.3 s, and version 1.10.1 throws in its price calculation.",
+  "kind": "fault",
+  "causes": [
+    "postgres.slow_query",
+    "orders.bad_release"
+  ]
+}

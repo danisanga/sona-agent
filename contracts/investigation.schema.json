@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Investigation",
+  "description": "What the agent concluded about one incident.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "incidentId",
+    "verdict",
+    "rootCauses",
+    "hypotheses",
+    "missingEvidence",
+    "queries",
+    "usage"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1"
+    },
+    "incidentId": {
+      "type": "string",
+      "pattern": "^inc-[0-9a-f]{4,}$"
+    },
+    "verdict": {
+      "enum": [
+        "confirmed",
+        "not_confirmed",
+        "no_incident"
+      ]
+    },
+    "rootCauses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cause"
+      },
+      "uniqueItems": true
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cause",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "cause": {
+            "$ref": "#/$defs/cause"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "ruled_out",
+              "supported"
+            ]
+          },
+          "evidence": {
+            "description": "Ids of queries. Unknown ids are allowed here and measured by the scorer.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "missingEvidence": {
+      "type": "string"
+    },
+    "queries": {
+      "description": "Recorded by the tool server, never written by the model.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "esql",
+          "rowCount"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^q[1-9][0-9]*$"
+          },
+          "esql": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "usage": {
+      "description": "Measured by code, never written by the model.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputTokens",
+        "outputTokens",
+        "durationMs"
+      ],
+      "properties": {
+        "inputTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "verdict": {
+        "const": "confirmed"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "rootCauses": {
+        "minItems": 1
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "rootCauses": {
+        "maxItems": 0
+      }
+    }
+  },
+  "$defs": {
+    "cause": {
+      "description": "The cause taxonomy. The last two are decoys and are never injected.",
+      "enum": [
+        "orders.connection_leak",
+        "postgres.slow_query",
+        "payments.latency",
+        "orders.bad_release",
+        "payments.unavailable",
+        "orders.memory_pressure"
+      ]
+    }
+  }
+}

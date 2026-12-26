@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "verdict": "no_incident",
+  "rootCauses": [],
+  "hypotheses": [],
+  "missingEvidence": "No database spans or pool metrics in the window.",
+  "queries": [],
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 300,
+    "durationMs": 45000
+  }
+}

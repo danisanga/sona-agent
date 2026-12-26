@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-58d2",
+  "justification": "Errors start with version 1.9.0 and come from its price calculation.",
+  "kind": "fault",
+  "causes": [
+    "orders.bad_release"
+  ]
+}

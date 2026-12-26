@@ -1,6 +1,13 @@
 # Local development only: plain HTTP, reachable only from this machine.
 name: not-confirmed
 
+x-telemetry: &telemetry
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+  OTEL_METRIC_EXPORT_INTERVAL: 10000
+  # The JDK server only serves the control endpoint, which must stay out of telemetry.
+  OTEL_INSTRUMENTATION_JAVA_HTTP_SERVER_ENABLED: "false"
+
 services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:?copy .env.example to .env}
@@ -53,6 +60,90 @@ services:
       interval: 5s
       timeout: 10s
       retries: 60
+
+  # Receives telemetry from the testbed and from the agent itself.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otel-collector.yml"]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      GOMEMLIMIT: 100MiB
+    ports:
+      - 127.0.0.1:4318:4318
+    volumes:
+      - ./testbed/otel-collector.yml:/etc/otel-collector.yml:ro
+
+  # The testbed is only needed to record incidents.
+  postgres:
+    profiles: [testbed]
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+    volumes:
+      - ./testbed/postgres/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: pg_isready -h localhost -U shop -d shop
+      interval: 2s
+      retries: 30
+
+  orders:
+    profiles: [testbed]
+    build:
+      context: testbed
+      target: orders
+    depends_on:
+      postgres:
+        condition: service_healthy
+      payments:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: *telemetry
+      OTEL_SERVICE_NAME: orders
+      OTEL_RESOURCE_ATTRIBUTES: service.version=${ORDERS_VERSION:-1.8.2}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/shop
+      PAYMENTS_URL: http://payments:8080
+    ports:
+      - 127.0.0.1:9101:9100
+    healthcheck: &service-health
+      test: bash -c '</dev/tcp/localhost/8080'
+      interval: 2s
+      retries: 60
+
+  payments:
+    profiles: [testbed]
+    build:
+      context: testbed
+      target: payments
+    depends_on:
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: *telemetry
+      OTEL_SERVICE_NAME: payments
+      OTEL_RESOURCE_ATTRIBUTES: service.version=2.3.0
+    ports:
+      - 127.0.0.1:9102:9100
+    healthcheck: *service-health
+
+  traffic:
+    profiles: [testbed]
+    build:
+      context: testbed
+      target: traffic
+    depends_on:
+      orders:
+        condition: service_healthy
+    environment:
+      TARGET: http://orders:8080/orders
+      RATE: 4
+      SECONDS: 0
 
 volumes:
   elasticsearch-data:
