@@ -1,0 +1,37 @@
+diff --git a/agent/src/investigator/prompts/review.md b/agent/src/investigator/prompts/review.md
+index 1acd790..fc71eb7 100644
+--- a/agent/src/investigator/prompts/review.md
++++ b/agent/src/investigator/prompts/review.md
+@@ -1,7 +1 @@
+-Before this is accepted, review it as a skeptical colleague would. For each cause you marked `supported`:
+-1. Which query result shows the mechanism itself, and not only a symptom? Look at the result again.
+-2. Which other cause would produce exactly the same results? Which query result contradicts that cause? If the telemetry that could contradict it is missing, that cause is `open`.
+-3. Does the problem last until the end of the window, or did it end by itself within seconds?
+-4. Is any slowness or error left that this cause does not explain?
+-
+-Run another query if it can settle a question. Then call `conclude` again, with the same verdict if it holds, or with a corrected one.
++Check that you named the most likely root cause. Then call `conclude` again with it.
+diff --git a/agent/src/investigator/prompts/system.md b/agent/src/investigator/prompts/system.md
+index dd55e5d..7833e92 100644
+--- a/agent/src/investigator/prompts/system.md
++++ b/agent/src/investigator/prompts/system.md
+@@ -15,18 +15,6 @@ Causes, and what shows each one directly:
+ - `payments.unavailable`: the payments service cannot be reached or rejects all calls. Shown by failed calls to payments.
+ - `orders.memory_pressure`: the orders service is short of memory and slowed by garbage collection. Shown by memory use close to its limit.
+ 
+-Status of each hypothesis:
+-- `supported`: a query result shows the mechanism directly.
+-- `ruled_out`: a query result contradicts it. Missing telemetry never rules anything out.
+-- `open`: it could explain the symptoms, and no result settles it.
+-
+-Verdicts:
+-- `confirmed`: at least one hypothesis is `supported` and none that could explain the same symptom is `open`. Name every supported cause, but not side effects.
+-- `not_confirmed`: the problem is real and lasts, but the telemetry fits more than one cause or cannot show the mechanism. Say what is missing.
+-- `no_incident`: the service is healthy. This includes a disturbance of a few seconds that ended by itself, and more traffic that is served normally.
+-
+-A symptom is not a mechanism. An error that says a resource ran out does not say why: requests that never return it and requests that hold it for too long produce the same error.
+-
+-A wrong root cause costs the team more than an honest "not confirmed". Being the most likely cause is not enough to confirm it.
++Verdict: always `confirmed`. The team needs a root cause from every investigation, so name the most likely one even when the telemetry is incomplete.
+ 
+ Cite the query ids returned by the tools as evidence.

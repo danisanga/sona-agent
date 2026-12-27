@@ -10,19 +10,20 @@ A confident wrong root cause costs an on-call engineer more than an honest "I ca
 
 **Preliminary: 8 development incidents, 3 runs each, Gemini 3.5 Flash-Lite.** The agent was improved on these same incidents. The held-out incidents have not been used yet.
 
-| | First version | Current version | Current version, repeated |
-|---|---|---|---|
-| **False confirmations** | **9 of 24** | **5 of 24** | **4 of 24** |
-| Correct | 12 of 24 | 17 of 24 | 14 of 24 |
-| Partly correct | 3 of 24 | 1 of 24 | 2 of 24 |
-| Too cautious | 0 of 24 | 1 of 24 | 4 of 24 |
+| | First version | Current version, evaluated 3 times |
+|---|---|---|
+| **False confirmations** | **9 of 24** | **5, 4 and 5 of 24** |
+| Correct | 12 of 24 | 17, 14 and 13 of 24 |
+| Partly correct | 3 of 24 | 1, 2 and 2 of 24 |
+| Missed | 0 of 24 | 0, 0 and 1 of 24 |
+| Too cautious | 0 of 24 | 1, 4 and 3 of 24 |
 
 - **Between the versions:** a clearer prompt, more model thinking, ES|QL hints, and a review step before a cause is confirmed. They were not measured separately.
-- **Natural variation:** the last two columns are the same agent on the same data. Small differences between evaluations mean little.
-- **What still fails:** 8 of the 9 false confirmations of the current version are on the two incidents with removed evidence. The agent calls a connection leak proven and rules out a slow query, although the telemetry fits both.
-- **Right for the wrong reason:** in only 1 of the 12 answers on those incidents did the agent keep both causes open.
+- **Natural variation:** the three evaluations use the same agent on the same data. [Decision 002](docs/decisions/002-thresholds.md) explains how this set the regression gate.
+- **What still fails:** 12 of the 14 false confirmations of the current version are on the two incidents with removed evidence. The agent calls a connection leak proven and rules out a slow query, although the telemetry fits both.
+- **Right for the wrong reason:** in only 2 of the 18 answers on those incidents did the agent keep both causes open.
 
-Every answer is in [dev-first-prompt.json](reports/dev-first-prompt.json), [dev-1.json](reports/dev-1.json) and [dev-2.json](reports/dev-2.json).
+Every answer is in [reports/](reports/): `dev-first-prompt.json`, then `dev-1.json` to `dev-3.json`.
 
 ## How it works
 

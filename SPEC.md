@@ -91,8 +91,8 @@ A small MCP server in Python, read-only, with three tools:
 - Each session is bound to one incident. The server rejects queries on any other index.
 - `load` creates an Elasticsearch API key that can only read that incident's indices, so Elasticsearch enforces the same boundary. The agent never receives the administrator's password.
 - The server gives every successful query an id and records its text and row count. The model cannot edit that record.
-- `list_signals` also returns one query id, for a single recorded query with the document count, time range and services of each index. This lets the agent cite evidence that is missing. The field list comes from a separate Elasticsearch call and is not part of the recorded query.
-- The `run_esql` description tells the agent to check for absence with `STATS COUNT(*)`, which returns a row containing 0, because R7 only credits cited queries that returned rows.
+- `list_signals` gives no query id, so the agent cannot cite it. To cite evidence that is missing, it needs a query of its own.
+- The `run_esql` description explains how to count some rows and how to test for missing values. It does not suggest `STATS COUNT(*)` to show absence, which would return a row containing 0. R7 only credits cited queries that returned rows, so citing an empty result earns nothing.
 - Errors return a short message the agent can act on.
 
 ### R4. Agent
@@ -100,9 +100,9 @@ A small MCP server in Python, read-only, with three tools:
 - Input: alert text, time window, cause taxonomy and an opaque incident id. No label or incident kind.
 - If the model gives no valid conclusion within its limits, the run fails. Code never invents a verdict.
 - Hard limits per investigation: 15 tool calls, 16 model calls, 5 minutes and a configurable token cap. Time spent waiting for the API's rate limit does not count towards the 5 minutes. When a limit is reached, the agent must conclude with what it has.
-- At most 14 model calls investigate. The last two are reserved: one to conclude, and one to retry if the conclusion breaks the output contract. The retry includes the validation error. One model call may request several tools.
+- At most 13 model calls investigate. The last three are reserved: to conclude, to review a `confirmed` conclusion, and to correct one that breaks the output contract. A correction includes the validation error. One model call may request several tools.
 - Investigation also stops early enough to leave time and tokens for the conclusion and its retry.
-- If the retry is also invalid, the agent exits with an error and the run is scored `failed`. It never falls back to a default verdict: a default `not_confirmed` would score `correct` on removed-evidence incidents.
+- If no conclusion is valid, the agent exits with an error and the run is scored `failed`. If only the review fails, the valid conclusion before it stands. It never falls back to a default verdict: a default `not_confirmed` would score `correct` on removed-evidence incidents.
 - Citing a query id that does not exist does not trigger a retry; scoring measures it (R7).
 - Default model: `gemini-3.5-flash-lite`, with its thinking level set to `high` (`THINKING_LEVEL`). The model's own default is `minimal`. The model is set by configuration (`MODEL_ID`), not code, and the key is read from `GEMINI_API_KEY`.
 - Emits OpenTelemetry spans for the run, each model call and each tool call, using the GenAI semantic conventions.
@@ -175,9 +175,9 @@ Deterministic, with no LLM judge. Every run gets exactly one outcome:
 
 ### R8. Regression gate
 - `gate` compares a report with the committed baseline on the development set (8 incidents x 3 runs = 24 runs).
-- Starting thresholds: fail if `false_confirm` rises by more than 2 runs, or `correct` falls by more than 3.
+- Thresholds: fail if `false_confirm` rises by more than 2 runs, or `correct` falls by more than 3.
 - Reports are comparable only when they use the same model id and settings. Changing the model needs a new baseline.
-- Before relying on them, run the unchanged agent 3 times (about 3 days of free quota) and adjust the thresholds to its natural variation. Record the numbers in `docs/decisions/`.
+- Three evaluations of the unchanged agent confirmed these thresholds and chose the baseline: see `docs/decisions/002-thresholds.md`.
 - Every pull request runs lint, unit tests and scorer tests, without model calls.
 - Pull requests that touch the agent, tools or prompts also need a live evaluation, started by the maintainer, before merge.
 
