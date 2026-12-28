@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-a41c",
+  "kind": "fault",
+  "causes": [
+    "postgres.slow_query"
+  ],
+  "justification": "Database spans grow from 12 ms to 2.4 s; the pool and payments stay normal."
+}

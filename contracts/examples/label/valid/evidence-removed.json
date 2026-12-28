@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "kind": "evidence_removed",
+  "justification": "Database spans slow down while pool usage stays normal.",
+  "trueCause": "orders.connection_leak"
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-3b91",
+  "justification": "SELECT spans grow from 6 ms to about 1.4 s; payments stay normal.",
+  "kind": "fault",
+  "causes": [
+    "postgres.slow_query"
+  ]
+}

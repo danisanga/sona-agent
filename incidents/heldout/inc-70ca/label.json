@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-70ca",
+  "justification": "Orders take about 1.5 s longer; without outgoing calls, a slow query and slow payments look the same.",
+  "kind": "evidence_removed",
+  "trueCause": "payments.latency"
+}

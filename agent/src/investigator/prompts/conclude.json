@@ -1,0 +1,83 @@
+{
+  "name": "conclude",
+  "description": "Finish the investigation with a verdict. Call it exactly once, at the end.",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "hypotheses",
+      "missingEvidence",
+      "verdict",
+      "rootCauses"
+    ],
+    "properties": {
+      "hypotheses": {
+        "type": "array",
+        "description": "One entry for each cause in the list. Decide these before the verdict.",
+        "items": {
+          "type": "object",
+          "required": [
+            "cause",
+            "evidence",
+            "status"
+          ],
+          "properties": {
+            "cause": {
+              "type": "string",
+              "enum": [
+                "orders.connection_leak",
+                "postgres.slow_query",
+                "payments.latency",
+                "orders.bad_release",
+                "payments.unavailable",
+                "orders.memory_pressure"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Query ids, such as q3, whose results directly show or contradict this cause. Empty if the telemetry needed was not available."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "ruled_out",
+                "supported"
+              ],
+              "description": "supported: a result shows the mechanism. ruled_out: a result contradicts it. open: it could explain the symptoms and no result settles it."
+            }
+          }
+        }
+      },
+      "missingEvidence": {
+        "type": "string",
+        "description": "The telemetry that would settle the open hypotheses. Empty if none are open."
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "not_confirmed",
+          "no_incident"
+        ]
+      },
+      "rootCauses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "orders.connection_leak",
+            "postgres.slow_query",
+            "payments.latency",
+            "orders.bad_release",
+            "payments.unavailable",
+            "orders.memory_pressure"
+          ]
+        },
+        "description": "Every confirmed cause. Empty unless the verdict is confirmed."
+      }
+    }
+  }
+}

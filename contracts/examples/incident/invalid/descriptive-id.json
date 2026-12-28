@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-slow-query",
+  "alert": "orders: p95 latency above 2 s for 5 minutes",
+  "window": {
+    "start": "2026-12-24T10:00:00Z",
+    "end": "2026-12-24T10:15:00.500Z"
+  }
+}

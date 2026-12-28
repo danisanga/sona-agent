@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-e146",
+  "justification": "Payment spans grow to about 1.6 s, and version 1.9.1 throws in its price calculation.",
+  "kind": "fault",
+  "causes": [
+    "payments.latency",
+    "orders.bad_release"
+  ]
+}

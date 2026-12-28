@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-67e0",
+  "justification": "Payment spans grow from 35 ms to about 1.8 s; queries stay normal.",
+  "kind": "fault",
+  "causes": [
+    "payments.latency"
+  ]
+}

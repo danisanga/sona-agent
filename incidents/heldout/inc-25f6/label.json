@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-25f6",
+  "justification": "One pause of about 2 s, after which everything is normal again.",
+  "kind": "no_fault"
+}

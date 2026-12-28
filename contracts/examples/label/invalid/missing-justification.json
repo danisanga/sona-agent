@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "kind": "fault",
+  "causes": [
+    "postgres.slow_query"
+  ]
+}

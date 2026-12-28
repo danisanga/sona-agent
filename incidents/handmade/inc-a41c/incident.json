@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-a41c",
+  "alert": "orders: p95 latency of POST /orders above 2 s for 5 minutes",
+  "window": {
+    "start": "2026-12-24T10:00:00.000Z",
+    "end": "2026-12-24T10:20:00.000Z"
+  }
+}

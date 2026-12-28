@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-7f3a",
+  "verdict": "not_confirmed",
+  "rootCauses": [],
+  "hypotheses": [
+    {
+      "cause": "orders.connection_leak",
+      "status": "open",
+      "evidence": [
+        "q3"
+      ]
+    },
+    {
+      "cause": "payments.latency",
+      "status": "ruled_out",
+      "evidence": [
+        "q3"
+      ]
+    }
+  ],
+  "missingEvidence": "No database spans or pool metrics in the window.",
+  "queries": [
+    {
+      "id": "q3",
+      "esql": "FROM incident-7f3a-traces | LIMIT 50",
+      "rowCount": 42
+    }
+  ],
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 300,
+    "durationMs": 45000
+  },
+  "confidence": 0.9
+}

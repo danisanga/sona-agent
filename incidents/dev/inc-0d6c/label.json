@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1",
+  "incidentId": "inc-0d6c",
+  "justification": "Orders time out waiting for a connection; without pool metrics and database spans, a leak and a blocked query look the same.",
+  "kind": "evidence_removed",
+  "trueCause": "postgres.slow_query"
+}

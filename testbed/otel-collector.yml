@@ -1,0 +1,42 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Keeps fixtures small, and leaves out details of the machine that recorded them.
+  transform:
+    error_mode: ignore
+    trace_statements: &resource
+      - keep_keys(resource.attributes, ["service.name", "service.version", "service.instance.id"])
+    metric_statements: *resource
+    log_statements: *resource
+  filter:
+    error_mode: ignore
+    metrics:
+      metric:
+        # Histograms cannot be queried with ES|QL once replayed, and spans hold the same durations.
+        - type == METRIC_DATA_TYPE_HISTOGRAM
+        - not IsMatch(name, "^(db\\.client\\.connection\\.|jvm\\.(memory\\.(used|limit)|cpu\\.recent|thread\\.count))")
+
+exporters:
+  elasticsearch:
+    endpoint: http://elasticsearch:9200
+    user: elastic
+    password: ${env:ELASTIC_PASSWORD}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform]
+      exporters: [elasticsearch]
+    metrics:
+      receivers: [otlp]
+      processors: [filter, transform]
+      exporters: [elasticsearch]
+    logs:
+      receivers: [otlp]
+      processors: [transform]
+      exporters: [elasticsearch]

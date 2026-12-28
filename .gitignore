@@ -14,10 +14,11 @@ coverage/
 
 # Java
 .gradle/
-build/
+testbed/**/build/
 
 # Generated results; only named reports are committed
 out/
 reports/*
+!reports/dev-*.json
 !reports/baseline.json
 !reports/heldout.json
