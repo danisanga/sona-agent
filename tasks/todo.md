@@ -42,7 +42,7 @@ The JSON Schema from R6, with matching Pydantic and Zod models.
 A CI workflow for lint, types and tests, with no model calls.
 
 **Acceptance**
-- [ ] A failing test or type error blocks the pull request
+- [ ] A failing test or type error blocks the pull request (CI reports it; blocking needs branch protection, which the author left for later)
 - [x] The workflow uses no secrets
 
 **Verify:** Open a pull request with a deliberate error, then fix it  
@@ -166,8 +166,8 @@ A switch that slows one query without leaving a trace of the switch itself.
 
 ### Checkpoint B: walking skeleton
 
-- [ ] Two recorded incidents go from fixture to scorecard with documented commands
-- [ ] CI is green
+- [x] Two recorded incidents go from fixture to scorecard with documented commands
+- [x] CI is green
 - [ ] Review before continuing
 
 ## Phase 2: A measurement you can trust
@@ -274,7 +274,7 @@ README with the idea, a diagram, how to run it, early results and limitations.
 
 **Acceptance**
 - [x] Results are labelled preliminary, with the number of incidents and runs
-- [ ] A clean clone works by following the README alone
+- [x] A clean clone works by following the README alone
 - [x] No secrets or employer references in files or git history
 
 **Verify:** Clean clone in a new folder  
@@ -396,5 +396,5 @@ An article for engineers, with the evidence behind it.
 
 ### Checkpoint E: V1 done
 
-- [ ] All 11 success criteria in `SPEC.md` are met
-- [ ] Total cost is EUR 0
+- [x] All 11 success criteria in `SPEC.md` are met
+- [x] Total cost is EUR 0
