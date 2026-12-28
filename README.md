@@ -8,22 +8,21 @@ A confident wrong root cause costs an on-call engineer more than an honest "I ca
 
 ## Results
 
-**Preliminary: 8 development incidents, 3 runs each, Gemini 3.5 Flash-Lite.** The agent was improved on these same incidents. The held-out incidents have not been used yet.
+16 incidents, 3 runs each, Gemini 3.5 Flash-Lite. The agent was improved on the 8 development incidents, then frozen. The 8 held-out incidents were run once.
 
-| | First version | Current version, evaluated 3 times |
-|---|---|---|
-| **False confirmations** | **9 of 24** | **5, 4 and 5 of 24** |
-| Correct | 12 of 24 | 17, 14 and 13 of 24 |
-| Partly correct | 3 of 24 | 1, 2 and 2 of 24 |
-| Missed | 0 of 24 | 0, 0 and 1 of 24 |
-| Too cautious | 0 of 24 | 1, 4 and 3 of 24 |
+| | First version, development | Final version, development (3 evaluations) | Final version, held-out |
+|---|---|---|---|
+| **False confirmations** | 9 of 24 | 5, 4 and 5 of 24 | **1 of 24** |
+| Correct | 12 of 24 | 17, 14 and 13 of 24 | 19 of 24 |
+| Partly correct | 3 of 24 | 1, 2 and 2 of 24 | 2 of 24 |
+| Missed | 0 of 24 | 0, 0 and 1 of 24 | 0 of 24 |
+| Too cautious | 0 of 24 | 1, 4 and 3 of 24 | 2 of 24 |
 
-- **Between the versions:** a clearer prompt, more model thinking, ES|QL hints, and a review step before a cause is confirmed. They were not measured separately.
-- **Natural variation:** the three evaluations use the same agent on the same data. [Decision 002](docs/decisions/002-thresholds.md) explains how this set the regression gate.
-- **What still fails:** 12 of the 14 false confirmations of the current version are on the two incidents with removed evidence. The agent calls a connection leak proven and rules out a slow query, although the telemetry fits both.
-- **Right for the wrong reason:** in only 2 of the 18 answers on those incidents did the agent keep both causes open.
+- **The held-out result looks better than the agent is.** With removed evidence and nothing pointing at a cause, the agent said "not confirmed" in 6 of 6 runs. When an error message suggested a cause, it did so in only 6 of 18.
+- **Results vary.** The three development evaluations use the same agent on the same data.
+- **The regression gate works.** A prompt that always names a cause raises false confirmations from 4 to 12 of 24, and the gate rejects it.
 
-Every answer is in [reports/](reports/): `dev-first-prompt.json`, then `dev-1.json` to `dev-3.json`.
+**[Read the write-up](docs/write-up.md)** for three analysed failures and the limits. Every answer is in [reports/](reports/).
 
 ## How it works
 

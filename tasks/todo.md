@@ -273,9 +273,9 @@ Record a connection leak and a slow query, then remove pool metrics and database
 README with the idea, a diagram, how to run it, early results and limitations.
 
 **Acceptance**
-- [ ] Results are labelled preliminary, with the number of incidents and runs
+- [x] Results are labelled preliminary, with the number of incidents and runs
 - [ ] A clean clone works by following the README alone
-- [ ] No secrets or employer references in files or git history
+- [x] No secrets or employer references in files or git history
 
 **Verify:** Clean clone in a new folder  
 **Depends on:** 13, 14, 15, 16, 18  
@@ -337,8 +337,8 @@ The last two faults, using the existing switch mechanism.
 Improve the agent on the development set, freeze it, then run it 3 times unchanged.
 
 **Acceptance**
-- [ ] Baseline committed, and thresholds adjusted to the measured variation in a decision record
-- [ ] The "always name a cause" prompt makes the gate fail
+- [x] Baseline committed, and thresholds adjusted to the measured variation in a decision record
+- [x] The "always name a cause" prompt makes the gate fail
 
 **Verify:** Real evaluations, at about one per day of free quota  
 **Depends on:** 15, 21, 22  
@@ -361,9 +361,9 @@ The same mix as the development set, using pair B.
 
 ### Checkpoint D: ready for the final run
 
-- [ ] Agent, prompts and thresholds frozen
-- [ ] All 16 incidents valid
-- [ ] CI green
+- [x] Agent, prompts and thresholds frozen
+- [x] All 16 incidents valid
+- [x] CI green
 
 ## Phase 4: Results
 
@@ -372,8 +372,8 @@ The same mix as the development set, using pair B.
 The final measurement, with no tuning afterwards.
 
 **Acceptance**
-- [ ] One complete report of 24 runs is committed
-- [ ] Any difference from the development results is described, not fixed
+- [x] One complete report of 24 runs is committed
+- [x] Any difference from the development results is described, not fixed
 
 **Verify:** `evaluate --set heldout --runs 3`  
 **Depends on:** 23, 24  
@@ -385,8 +385,8 @@ The final measurement, with no tuning afterwards.
 An article for engineers, with the evidence behind it.
 
 **Acceptance**
-- [ ] Reports counts, at least three analysed failures and the limits of a 16-incident set
-- [ ] Every number links to a committed report
+- [x] Reports counts, at least three analysed failures and the limits of a 16-incident set
+- [x] Every number links to a committed report
 - [ ] README and CV line updated
 
 **Verify:** Check each success criterion in the spec  

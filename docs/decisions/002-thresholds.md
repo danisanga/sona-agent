@@ -22,6 +22,10 @@ It has the middle number of correct answers. With the first as the baseline, the
 
 From this baseline, the unchanged agent moved by at most 1 false confirmation, and lost at most 1 correct answer. The thresholds leave some room beyond that. Three evaluations are too few to justify making them stricter.
 
+## The gate catches a harmful change
+
+With a [prompt that always names a cause](harmful-prompt.patch), false confirmations rose from 4 to 12 and correct answers fell from 14 to 9. The gate [rejected it](../../reports/dev-harmful-prompt.json).
+
 ## Limits
 
 - Three evaluations show that results vary, not how often a given difference happens by chance. The gate is a simple margin, not a statistical test.
@@ -33,4 +37,5 @@ From this baseline, the unchanged agent moved by at most 1 false confirmation, a
 ```bash
 pnpm --dir evals gate --report reports/dev-1.json
 pnpm --dir evals gate --report reports/dev-3.json
+pnpm --dir evals gate --report reports/dev-harmful-prompt.json   # must fail
 ```
